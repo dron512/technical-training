@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>백엔드 기초 A · 5장 · 저장 코드를 한곳으로 옮기기</title>
+<style>
+:root{color-scheme:light;--ink:#142825;--muted:#4c605a;--line:#cdd8d0;--paper:#f5f3ed;--green:#185a46;--mint:#cdeede;--white:#fffcf6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-wrap:anywhere}
+main,.wrap{max-width:1060px;margin:auto;padding-inline:clamp(18px,5vw,52px)}
+header{background:var(--ink);color:#fff;padding:54px 0 40px;border-bottom:5px solid #92dabb}
+h1,h2,h3,p{margin-top:0} h1{font-size:clamp(36px,7vw,72px);line-height:1.12;letter-spacing:-.06em;margin-bottom:18px}
+h2{line-height:1.28;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em;margin-bottom:12px}
+h3{font-size:20px;line-height:1.45;margin-bottom:7px}
+.header-meta{color:#a7e6cc;font-weight:700;margin-bottom:12px}
+.intro{color:#e4eee8;max-width:650px;margin-bottom:24px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:#fff;border:1px solid #749687;border-radius:7px;padding:5px 11px;text-decoration:none}
+nav a:hover,nav a:focus-visible{background:#2c5245}
+.day-nav{margin-bottom:14px}
+.day-nav a{font-weight:700;padding:7px 15px}
+.day-nav a[aria-current="page"]{background:#cdeede;border-color:#cdeede;color:#142825}
+main{padding-block:32px 64px}
+section{margin:30px 0;scroll-margin-top:20px}
+.practice-heading{padding:20px clamp(16px,4vw,30px);border-radius:12px;background:#d9eee3;border-left:6px solid #185a46;margin:0 0 24px}
+.practice-heading h2{font-size:clamp(34px,6vw,58px);margin:0 0 5px}
+.practice-heading p{margin:0}
+.independent-heading{background:#e5e9fa;border-left-color:#424b8a}
+article+article{border-top:1px solid var(--line);margin-top:32px;padding-top:25px}
+article>h3{font-size:clamp(23px,4vw,31px)}
+.checkpoint{background:#e6efe8;border-left:4px solid var(--green)}
+.checkpoint p:last-child,.checkpoint ul:last-child{margin-bottom:0}
+.role{color:var(--green);font-weight:750;margin-bottom:4px}
+.lead,.muted{color:var(--muted)}
+.card,details{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
+summary{cursor:pointer;font-weight:750}
+summary + *{margin-top:12px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.flow div{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#e7efe8}
+.flow strong{display:block}
+ol,ul{padding-inline-start:25px}
+li+li{margin-top:5px}
+a{color:#135341}
+code,pre,textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-size:.92em} p code,li code,td code{background:#e9eee8;color:var(--ink);padding:1px 4px;border-radius:4px}
+pre{background:#172b25;color:#edf8f1;padding:13px 15px;border-radius:8px;line-height:1.5;overflow:auto;font-size:.9rem;margin:9px 0 13px;overflow-wrap:normal}
+pre code{font-size:inherit}
+button,input,textarea{font:inherit}
+button{color:#fff;background:var(--green);border:1px solid var(--green);border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{background:#0b4231}
+.secondary{color:#164b3b;background:var(--white)}
+.secondary:hover{background:var(--mint)}
+.lab{background:#e6f1e8;border-color:#a7c3b2}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lab-grid>*{min-width:0}
+textarea{width:100%;min-height:76px;padding:8px;border:1px solid #91a99b;border-radius:7px;background:white;font:14px/1.55 ui-monospace,monospace}
+.feedback{margin:12px 0 0}#book-title{display:block;width:100%;margin:7px 0 10px;padding:7px 9px;border:1px solid #91a99b;border-radius:7px}.output{min-height:110px;margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;background:var(--white)}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px}
+th{background:#e6efe8}
+aside{border-left:4px solid var(--green);background:#e6efe8;padding:10px 14px;margin-block:18px}
+footer{border-top:1px solid var(--line);padding-top:17px}
+:focus-visible{outline:3px solid #bb640d;outline-offset:3px}
+@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,details{padding-inline:13px}}
+@media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
+
+.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
+.completion h3{margin-bottom:6px}
+.completion p{margin-bottom:8px}
+.completion ul{list-style:none;margin:0;padding:0}
+.completion label{display:block;padding:5px 0;cursor:pointer}
+.completion input{margin:0 7px 0 0;accent-color:#424b8a}
+</style>
+</head>
+<body>
+
+
+<header><div class="wrap">
+    <p class="header-meta">백엔드 기초 A · 5장</p>
+    <h1>저장 코드를 한곳으로 옮기기</h1><p class="intro">앞에서 만든 등록·조회·수정·삭제를 유지하면서 HashMap만 Repository로 옮깁니다.</p>
+    <nav class="day-nav" aria-label="장 이동">
+      <a href="index.html">전체 목차</a>
+      <a href="backend-lessons-01-04.html" title="HashMap으로 만드는 첫 API">1장</a>
+      <a href="backend-lessons-05-08.html" title="번호로 한 건 찾는 API">2장</a>
+      <a href="backend-day2-morning.html" title="번호는 그대로 두고 제목 바꾸기">3장</a>
+      <a href="backend-day2-afternoon.html" title="번호로 삭제하고 다시 확인하기">4장</a>
+      <a href="backend-day3-morning.html" aria-current="page" title="저장 코드를 한곳으로 옮기기">5장</a>
+      <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
+      <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
+      <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
+      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
+      <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
+    </nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">반복 미션</a></nav>
+</div></header>
+<main>
+<section id="guided" aria-labelledby="guided-title">
+<div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 예제로 먼저 확인합니다.</p></div>
+<article><h3>앞에서 쓴 세 줄부터 찾기</h3>
+ <p>기존 <code>BookController.java</code>에서 <code>get</code>, <code>put</code>, <code>remove</code>를 찾습니다. 이 세 메서드가 하는 일을 <strong>읽기, 저장, 삭제</strong>로 말해 봅니다. 이 장에서는 이 세 일을 <strong>Repository</strong>라는 파일에 맡깁니다.</p>
+ <div class="flow"><div><strong>요청을 받기</strong>Controller가 GET·POST·PUT·DELETE를 받습니다.</div><div><strong>저장소에 부탁하기</strong><code>repository.findById(id)</code>를 호출합니다.</div><div><strong>책 찾기</strong>Repository가 <code>books.get(id)</code>로 찾습니다.</div></div>
+ <ol><li>기존 프로젝트를 열고 <code>GET /books/2</code>에서 기존 제목을 확인합니다.</li><li>같은 <code>com.example.catalog</code> 패키지에 <code>BookRepository.java</code>를 추가합니다. <code>HashMap</code>과 기본 도서 두 권을 이 파일에 둡니다.</li><li>기존 <code>BookController.java</code>를 아래 예제로 교체합니다. 필요한 Repository를 생성자 괄호에 적으면 Spring이 연결합니다. Controller의 <code>findById()</code>에서 <code>repository.findById(id)</code>를 찾습니다.</li><li>저장하고 재시작한 뒤 <code>GET /books/2</code>를 다시 실행합니다. 제목이 이전과 같아야 합니다. 도서 한 권을 등록하고 받은 번호로 조회도 해 봅니다.</li></ol>
+ <details><summary>전체 코드 펼치기 · 도서</summary><h4>BookRepository.java</h4><pre><code>package com.example.catalog;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class BookRepository {
+    private final HashMap&lt;Integer, Book&gt; books = new HashMap&lt;&gt;();
+    private int nextId = 3;
+
+    public BookRepository() {
+        books.put(1, new Book(1, &quot;자바 입문&quot;));
+        books.put(2, new Book(2, &quot;HTTP 기초&quot;));
+    }
+
+    public List&lt;Book&gt; findAll() {
+        return books.values().stream()
+                .sorted(Comparator.comparingInt(Book::getId))
+                .toList();
+    }
+
+    public Book findById(int id) {
+        return books.get(id);
+    }
+
+    public Book create(String title) {
+        return save(new Book(nextId++, title));
+    }
+
+    public Book save(Book book) {
+        books.put(book.getId(), book);
+        return book;
+    }
+
+    public Book delete(int id) {
+        return books.remove(id);
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookRepository.java 복사</button><h4>BookController.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping(&quot;/books&quot;)
+public class BookController {
+    private final BookRepository repository;
+
+    public BookController(BookRepository repository) {
+        this.repository = repository;
+    }
+
+    @GetMapping
+    public List&lt;Book&gt; findAll() {
+        return repository.findAll();
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public Book findById(@PathVariable(&quot;id&quot;) int id) {
+        Book book = repository.findById(id);
+        if (book == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, &quot;도서를 찾을 수 없습니다.&quot;);
+        }
+        return book;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Book create(@RequestBody BookRequest request) {
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.create(request.title());
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public Book update(@PathVariable(&quot;id&quot;) int id, @RequestBody BookRequest request) {
+        findById(id);
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.save(new Book(id, request.title()));
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable(&quot;id&quot;) int id) {
+        Book removed = repository.delete(id);
+        if (removed == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, &quot;도서를 찾을 수 없습니다.&quot;);
+        }
+    }
+
+    public record BookRequest(String title) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></details>
+ <div class="card checkpoint"><h4>잠깐 멈춰 확인 · 누가 번호로 찾나요?</h4><p>주소의 번호가 Controller에 들어온 뒤, 어느 파일의 몇 번째 동작에서 실제로 책을 찾는지 말해 보세요.</p><details><summary>답 확인</summary><p>Controller가 번호를 넘기고 Repository가 books.get(id)를 실행합니다.</p></details></div>
+ </article>
+
+  <article class="guided-run" aria-label="단계별 따라 하기">
+    <h3>옮기기 전과 후를 같은 요청으로 비교하기</h3>
+    <p>Repository는 <strong>책을 저장하고 번호로 찾는 코드를 모아 둔 파일</strong>입니다. 이번 화면 비교에서는 주소를 그대로 두고 코드 위치만 옮깁니다.</p>
+    <h4>옮기기 전 · 원래 제목 기록</h4><p>기존 Swagger에서 <code>GET /books/{id}</code>의 <code>id</code>에 <code>2</code>를 넣고 번호와 제목을 적습니다. IDE의 <code>BookController.java</code>에서 <code>books.get(id)</code>를 찾습니다.</p><p><strong>화면에서 확인</strong> 기존 구현은 Controller 안에서 직접 책을 찾습니다.</p><h4>파일 두 곳 열고 화살표 따라가기</h4><p><code>BookRepository.java</code>를 만들고 <code>BookController.java</code>를 교체합니다. Controller의 <code>repository.findById(id)</code>에서 시작해 Repository의 <code>books.get(id)</code>를 찾습니다.</p><p><strong>화면에서 확인</strong> 두 파일에서 같은 <code>id</code>가 이어집니다. 여전히 HashMap을 사용합니다.</p><h4>옮긴 뒤 · 같은 GET 다시 실행</h4><p>앱을 다시 실행하고 <code>GET /books/{id}</code>에 같은 번호 <code>2</code>를 넣습니다. 다음으로 책 한 권을 등록하고 새 번호를 조회합니다.</p><p><strong>화면에서 확인</strong> 2번의 제목과 응답 코드 <code>200</code>은 그대로입니다. 새 책 등록은 <code>201</code>입니다.</p>
+    <details><summary>다음 단계로 가기 전에</summary><p>기존 Controller 파일 내용을 바꿉니다. 같은 주소를 가진 Controller를 새 이름으로 하나 더 두면 요청 주소가 충돌할 수 있습니다.</p></details>
+  </article>
+</section>
+<section id="independent" aria-labelledby="independent-title">
+<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화 예제로 같은 동작을 직접 실행합니다.</p></div>
+    <div id="completion" class="card completion">
+      <h3>이 장의 완료 기준</h3>
+      <p>저장 코드의 위치를 옮긴 뒤에도 기존 요청이 동작하면 됩니다.</p>
+      <ul>
+      <li><label><input type="checkbox"> <code>MovieRepository.java</code>에서 <code>HashMap</code>과 <code>movies.get(id)</code>를 찾았습니다.</label></li>
+      <li><label><input type="checkbox"> 바꾼 코드를 실행해 <code>GET /movies</code>로 기본 영화 두 편을 조회했습니다.</label></li>
+      <li><label><input type="checkbox"> 영화 한 편을 등록하고 받은 번호로 조회했습니다. Controller에서 Repository를 부르는 줄을 가리킬 수 있습니다.</label></li>
+      </ul>
+    </div>
+<article><h3>영화 저장소를 따로 두기</h3>
+ <ol><li>기존 <code>GET /movies/2</code>를 실행해 제목을 적습니다.</li><li>같은 패키지에 <code>MovieRepository.java</code>를 만듭니다. 예제를 사용하고, 기본 영화 두 편 중 내가 원하는 제목이 있다면 그 제목을 입력하세요.</li><li>기존 <code>MovieController.java</code>를 교체합니다. 같은 이름의 Controller를 추가로 만들 필요는 없습니다.</li><li>재시작하고 <code>GET /movies</code>에서 영화 두 편이 보이면 첫 성공입니다. 다음으로 <code>GET /movies/2</code>에서 선택한 제목을 찾으세요.</li></ol>
+ <details><summary>막히면 힌트</summary><p>저장 코드는 Repository에만 둡니다. Controller에서 Repository를 받는 생성자와 Repository의 <code>@Repository</code> 표시를 확인하세요.</p></details>
+ <details><summary>전체 코드 펼치기 · 영화</summary><h4>MovieRepository.java</h4><pre><code>package com.example.catalog;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class MovieRepository {
+    private final HashMap&lt;Integer, Movie&gt; movies = new HashMap&lt;&gt;();
+    private int nextId = 3;
+
+    public MovieRepository() {
+        movies.put(1, new Movie(1, &quot;인사이드 아웃&quot;));
+        movies.put(2, new Movie(2, &quot;코코&quot;));
+    }
+
+    public List&lt;Movie&gt; findAll() {
+        return movies.values().stream()
+                .sorted(Comparator.comparingInt(Movie::getId))
+                .toList();
+    }
+
+    public Movie findById(int id) {
+        return movies.get(id);
+    }
+
+    public Movie create(String title) {
+        return save(new Movie(nextId++, title));
+    }
+
+    public Movie save(Movie movie) {
+        movies.put(movie.getId(), movie);
+        return movie;
+    }
+
+    public Movie delete(int id) {
+        return movies.remove(id);
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieRepository.java 복사</button><h4>MovieController.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping(&quot;/movies&quot;)
+public class MovieController {
+    private final MovieRepository repository;
+
+    public MovieController(MovieRepository repository) {
+        this.repository = repository;
+    }
+
+    @GetMapping
+    public List&lt;Movie&gt; findAll() {
+        return repository.findAll();
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public Movie findById(@PathVariable(&quot;id&quot;) int id) {
+        Movie movie = repository.findById(id);
+        if (movie == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, &quot;영화를 찾을 수 없습니다.&quot;);
+        }
+        return movie;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Movie create(@RequestBody MovieRequest request) {
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.create(request.title());
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public Movie update(@PathVariable(&quot;id&quot;) int id, @RequestBody MovieRequest request) {
+        findById(id);
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.save(new Movie(id, request.title()));
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable(&quot;id&quot;) int id) {
+        Movie removed = repository.delete(id);
+        if (removed == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, &quot;영화를 찾을 수 없습니다.&quot;);
+        }
+    }
+
+    public record MovieRequest(String title) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></details></article>
+<article id="rounds"><h3>반복 미션</h3><div class="card"><h4>A · 등록 전후 목록 비교</h4><p>영화 목록 수를 적은 뒤, 새 영화 한 편을 등록하고 목록과 단건 조회에서 각각 찾으세요.</p><details><summary>예상 결과 확인</summary><p>목록은 한 편 늘고 단건 응답의 번호는 등록 응답에서 받은 번호와 같습니다.</p></details></div><div class="card"><h4>B · 다른 번호에도 같은 코드 적용</h4><p>방금 등록한 영화의 제목을 수정한 뒤 기존 2번 영화도 다른 제목으로 수정해 보세요. 각각 단건으로 조회합니다.</p><details><summary>예상 결과 확인</summary><p>영화 수는 그대로이고 두 제목이 각각 바뀝니다. 저장 위치를 옮겼어도 주소와 결과의 모양은 이전과 같습니다.</p></details></div><div class="card"><h4>C · 한 편만 삭제</h4><p>내가 등록했던 영화만 삭제한 뒤, 그 번호와 2번을 번갈아 조회하세요.</p><details><summary>예상 결과 확인</summary><p>지운 번호는 404입니다. 기본 2번은 남아서 200을 반환합니다.</p></details></div><div class="card"><h4>D · 코드에서 대응 줄 찾기</h4><p>짝이 GET, POST, DELETE 중 하나를 말하면 Controller에서 시작 줄을 찾고, Repository에서 실제로 변경하는 줄을 가리키세요.</p><details><summary>예상 결과 확인</summary><p>GET은 get, POST는 put, DELETE는 remove에 연결됩니다.</p></details></div></article>
+</section>
+
+</main>
+<script>
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const block = button.previousElementSibling;
+    const range = document.createRange();
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+      const label = button.textContent;
+      button.textContent = "복사됨";
+      setTimeout(() => { button.textContent = label; }, 1200);
+    } catch {
+      const selection = window.getSelection();
+      if (!selection) return;
+      range.selectNodeContents(block);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  });
+});
+
+</script>
+</body>
+</html>

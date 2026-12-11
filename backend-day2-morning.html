@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>백엔드 기초 A · 3장 · 번호는 그대로 두고 제목 바꾸기</title>
+<style>
+:root{color-scheme:light;--ink:#142825;--muted:#4c605a;--line:#cdd8d0;--paper:#f5f3ed;--green:#185a46;--mint:#cdeede;--white:#fffcf6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-wrap:anywhere}
+main,.wrap{max-width:1060px;margin:auto;padding-inline:clamp(18px,5vw,52px)}
+header{background:var(--ink);color:#fff;padding:54px 0 40px;border-bottom:5px solid #92dabb}
+h1,h2,h3,p{margin-top:0} h1{font-size:clamp(36px,7vw,72px);line-height:1.12;letter-spacing:-.06em;margin-bottom:18px}
+h2{line-height:1.28;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em;margin-bottom:12px}
+h3{font-size:20px;line-height:1.45;margin-bottom:7px}
+.header-meta{color:#a7e6cc;font-weight:700;margin-bottom:12px}
+.intro{color:#e4eee8;max-width:650px;margin-bottom:24px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:#fff;border:1px solid #749687;border-radius:7px;padding:5px 11px;text-decoration:none}
+nav a:hover,nav a:focus-visible{background:#2c5245}
+.day-nav{margin-bottom:14px}
+.day-nav a{font-weight:700;padding:7px 15px}
+.day-nav a[aria-current="page"]{background:#cdeede;border-color:#cdeede;color:#142825}
+main{padding-block:32px 64px}
+section{margin:30px 0;scroll-margin-top:20px}
+.practice-heading{padding:20px clamp(16px,4vw,30px);border-radius:12px;background:#d9eee3;border-left:6px solid #185a46;margin:0 0 24px}
+.practice-heading h2{font-size:clamp(34px,6vw,58px);margin:0 0 5px}
+.practice-heading p{margin:0}
+.independent-heading{background:#e5e9fa;border-left-color:#424b8a}
+article+article{border-top:1px solid var(--line);margin-top:32px;padding-top:25px}
+article>h3{font-size:clamp(23px,4vw,31px)}
+.checkpoint{background:#e6efe8;border-left:4px solid var(--green)}
+.checkpoint p:last-child,.checkpoint ul:last-child{margin-bottom:0}
+.role{color:var(--green);font-weight:750;margin-bottom:4px}
+.lead,.muted{color:var(--muted)}
+.card,details{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
+summary{cursor:pointer;font-weight:750}
+summary + *{margin-top:12px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.flow div{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#e7efe8}
+.flow strong{display:block}
+ol,ul{padding-inline-start:25px}
+li+li{margin-top:5px}
+a{color:#135341}
+code,pre,textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-size:.92em} p code,li code,td code{background:#e9eee8;color:var(--ink);padding:1px 4px;border-radius:4px}
+pre{background:#172b25;color:#edf8f1;padding:13px 15px;border-radius:8px;line-height:1.5;overflow:auto;font-size:.9rem;margin:9px 0 13px;overflow-wrap:normal}
+pre code{font-size:inherit}
+button,input,textarea{font:inherit}
+button{color:#fff;background:var(--green);border:1px solid var(--green);border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{background:#0b4231}
+.secondary{color:#164b3b;background:var(--white)}
+.secondary:hover{background:var(--mint)}
+.lab{background:#e6f1e8;border-color:#a7c3b2}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lab-grid>*{min-width:0}
+textarea{width:100%;min-height:76px;padding:8px;border:1px solid #91a99b;border-radius:7px;background:white;font:14px/1.55 ui-monospace,monospace}
+.feedback{margin:12px 0 0}#book-title{display:block;width:100%;margin:7px 0 10px;padding:7px 9px;border:1px solid #91a99b;border-radius:7px}.output{min-height:110px;margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;background:var(--white)}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px}
+th{background:#e6efe8}
+aside{border-left:4px solid var(--green);background:#e6efe8;padding:10px 14px;margin-block:18px}
+footer{border-top:1px solid var(--line);padding-top:17px}
+:focus-visible{outline:3px solid #bb640d;outline-offset:3px}
+@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,details{padding-inline:13px}}
+@media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
+
+.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
+.completion h3{margin-bottom:6px}
+.completion p{margin-bottom:8px}
+.completion ul{list-style:none;margin:0;padding:0}
+.completion label{display:block;padding:5px 0;cursor:pointer}
+.completion input{margin:0 7px 0 0;accent-color:#424b8a}
+</style>
+</head>
+<body>
+
+
+<header><div class="wrap">
+    <p class="header-meta">백엔드 기초 A · 3장</p>
+    <h1>번호는 그대로 두고 제목 바꾸기</h1><p class="intro">1장에서 만든 도서·영화 API를 이어서 사용합니다. 이미 있는 번호에 새 제목을 저장해 봅니다.</p>
+    <nav class="day-nav" aria-label="장 이동">
+      <a href="index.html">전체 목차</a>
+      <a href="backend-lessons-01-04.html" title="HashMap으로 만드는 첫 API">1장</a>
+      <a href="backend-lessons-05-08.html" title="번호로 한 건 찾는 API">2장</a>
+      <a href="backend-day2-morning.html" aria-current="page" title="번호는 그대로 두고 제목 바꾸기">3장</a>
+      <a href="backend-day2-afternoon.html" title="번호로 삭제하고 다시 확인하기">4장</a>
+      <a href="backend-day3-morning.html" title="저장 코드를 한곳으로 옮기기">5장</a>
+      <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
+      <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
+      <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
+      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
+      <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
+    </nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">반복 미션</a></nav>
+</div></header>
+<main>
+
+<section id="guided" aria-labelledby="guided-title">
+  <div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 한 권의 번호를 그대로 두고 제목만 바꿉니다.</p></div>
+  <article>
+    <h3>같은 키에 다시 저장하면?</h3>
+    <p>1장의 <code>HashMap</code>을 떠올려 봅시다. 이미 2번에 책이 들어 있을 때, 키 <code>2</code>로 다시 <code>put()</code>을 하면 기존 값이 새 값으로 바뀝니다. 번호가 그대로라서 전체 개수도 그대로입니다.</p>
+    <div class="flow">
+      <div><strong>찾기</strong><code>GET /books/2</code><br>2번 도서의 현재 제목을 봅니다.</div>
+      <div><strong>바꾸기</strong><code>PUT /books/2</code><br>새 제목을 보내 2번 도서를 수정합니다.</div>
+      <div><strong>다시 찾기</strong><code>GET /books/2</code><br>같은 번호에 새 제목이 나오는지 봅니다.</div>
+    </div>
+    <p><code>POST /books</code>로 등록할 때는 서버가 새 번호를 붙입니다. <code>PUT /books/2</code>에서는 이미 있는 <strong>2번</strong>을 유지합니다.</p>
+  </article>
+  <article id="book-update">
+    <h3>도서 제목 수정 시연</h3>
+    <ol>
+      <li><code>catalog-lab</code>에서 2장의 <code>BookController.java</code>를 엽니다. 서버를 실행해 <code>GET /books/{id}</code>에 <code>2</code>를 넣고 현재 제목을 기록합니다.</li>
+      <li>같은 파일에서 기존 <code>create()</code>의 닫는 중괄호 아래, 마지막 <code>BookRequest</code> 선언 위에 아래 메서드를 붙입니다. 파일 맨 위의 <code>import org.springframework.web.bind.annotation.*;</code>에는 <code>@PutMapping</code>도 포함됩니다.</li>
+      <li>저장하고 앱을 재시작한 다음 Swagger UI를 새로고침합니다. <code>PUT /books/{id}</code>에서 <strong>Try it out</strong>을 눌러 <code>id</code>에 <code>2</code>, 본문에 <code>{"title":"HTTP 기초 개정판"}</code>을 입력하고 <strong>Execute</strong>를 누릅니다.</li>
+      <li>응답 <code>200</code>에서 번호가 <code>2</code>인지 확인합니다. 서버를 켜 둔 채 다시 <code>GET /books/{id}</code>에 <code>2</code>를 넣어 새 제목을 확인합니다.</li>
+    </ol>
+    <pre><code>    @PutMapping("/{id}")
+    public Book update(@PathVariable("id") int id,
+                       @RequestBody BookRequest request) {
+        if (books.get(id) == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "도서를 찾을 수 없습니다.");
+        }
+
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "제목을 입력하세요.");
+        }
+
+        Book updated = new Book(id, request.title());
+        books.put(id, updated);
+        return updated;
+    }</code></pre><button class="secondary screen-only" type="button" data-copy="previous">도서 메서드 복사</button>
+    <table>
+      <thead><tr><th scope="col">코드</th><th scope="col">무슨 일을 하나요?</th></tr></thead>
+      <tbody>
+        <tr><td><code>@PathVariable("id")</code></td><td>주소에서 수정할 번호를 가져옵니다.</td></tr>
+        <tr><td><code>@RequestBody BookRequest request</code></td><td>본문에서 새 제목을 받습니다. 1장에서 사용한 등록 요청과 같은 모양입니다.</td></tr>
+        <tr><td><code>new Book(id, request.title())</code></td><td>같은 번호와 새 제목으로 도서 값을 만듭니다.</td></tr>
+        <tr><td><code>books.put(id, updated)</code></td><td>같은 키에 새 값을 덮어씁니다.</td></tr>
+      </tbody>
+    </table>
+    <details><summary>완성 코드와 비교 · BookController.java</summary><pre><code>package com.example.catalog;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+    private final HashMap&lt;Integer, Book&gt; books = new HashMap&lt;&gt;();
+    private int nextId = 3;
+
+    public BookController() {
+        books.put(1, new Book(1, "자바 입문"));
+        books.put(2, new Book(2, "HTTP 기초"));
+    }
+
+    @GetMapping
+    public List&lt;Book&gt; findAll() {
+        return books.values().stream()
+                .sorted(Comparator.comparingInt(Book::getId))
+                .toList();
+    }
+
+    @GetMapping("/{id}")
+    public Book findById(@PathVariable("id") int id) {
+        Book book = books.get(id);
+
+        if (book == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "도서를 찾을 수 없습니다.");
+        }
+
+        return book;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Book create(@RequestBody BookRequest request) {
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "제목을 입력하세요.");
+        }
+
+        int id = nextId++;
+        Book book = new Book(id, request.title());
+        books.put(id, book);
+        return book;
+    }
+
+    @PutMapping("/{id}")
+    public Book update(@PathVariable("id") int id,
+                       @RequestBody BookRequest request) {
+        if (books.get(id) == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "도서를 찾을 수 없습니다.");
+        }
+
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "제목을 입력하세요.");
+        }
+
+        Book updated = new Book(id, request.title());
+        books.put(id, updated);
+        return updated;
+    }
+
+    public record BookRequest(String title) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></details>
+    <div class="card checkpoint"><h4>잠깐 멈춰 확인</h4><p>2번 책의 제목을 세 번 바꾸면 책이 세 권 늘어날까요? 먼저 말해 보고, <code>GET /books</code>를 다시 실행해 확인합니다.</p><details><summary>답 확인</summary><p>같은 키에 다시 넣으므로 권수는 그대로입니다. 마지막에 넣은 제목만 2번에 남습니다.</p></details></div>
+  </article>
+
+  <article class="guided-run" aria-label="단계별 따라 하기">
+    <h3>수정 전후를 화면 두 개로 비교하기</h3>
+    <p>같은 도서 번호를 <strong>조회 → 수정 → 다시 조회</strong> 세 번에 걸쳐 사용합니다.</p>
+    <h4>수정 전 제목 기록</h4><p><code>GET /books/{id}</code>의 <code>id</code> 칸에 <code>2</code>를 넣고 제목을 적습니다. 위 수정 메서드를 붙일 수 있도록 Controller 파일도 열어 둡니다.</p><p><strong>화면에서 확인</strong> 2번 도서의 현재 제목이 나옵니다. 목록의 전체 권수도 같이 적어 둡니다.</p><h4>주소와 본문에 나눠 입력</h4><p>메서드를 붙이고 재시작합니다. <code>PUT /books/{id}</code>에서 <code>id</code> 칸은 <code>2</code>, <strong>Request body</strong> 칸은 아래 JSON을 넣고 실행합니다.<pre><code>{&quot;title&quot;:&quot;HTTP 기초 개정판&quot;}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">수정 요청 본문 복사</button></p><p><strong>화면에서 확인</strong> 응답은 <code>200</code>, 번호는 <code>2</code>, 제목은 <code>HTTP 기초 개정판</code>입니다.</p><h4>같은 번호로 다시 확인</h4><p><code>GET /books/{id}</code>에 다시 <code>2</code>를 넣습니다. 그다음 <code>GET /books</code>를 실행해 권수를 확인합니다.</p><p><strong>화면에서 확인</strong> 단건 응답에는 새 제목이 보이고 전체 권수는 처음과 같습니다.</p>
+    <details><summary>다음 단계로 가기 전에</summary><p>PUT의 번호는 본문에 넣지 않습니다. 주소의 <code>id</code> 입력 칸에는 번호, JSON 본문에는 새 제목을 넣습니다.</p></details>
+  </article>
+</section>
+<section id="independent" aria-labelledby="independent-title">
+  <div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>기존 영화 Controller에 수정 메서드 하나를 추가합니다.</p></div>
+    <div id="completion" class="card completion">
+      <h3>이 장의 완료 기준</h3>
+      <p>같은 번호에서 제목만 달라지는 것을 보여 줍니다.</p>
+      <ul>
+      <li><label><input type="checkbox"> 수정 전 단건 조회에서 바꿀 영화의 번호와 제목을 확인했습니다.</label></li>
+      <li><label><input type="checkbox"> <code>PUT /movies/{id}</code>로 제목을 바꾸고 <code>200</code> 응답을 받았습니다.</label></li>
+      <li><label><input type="checkbox"> 다시 조회하니 번호와 전체 영화 수는 그대로이고, 고른 영화의 제목만 달라졌습니다.</label></li>
+      </ul>
+    </div>
+  <article>
+    <h3>영화 제목 바꾸기</h3>
+    <ol>
+      <li>2장의 <code>MovieController.java</code>를 엽니다. <code>GET /movies/{id}</code>로 2번 영화의 제목을 먼저 확인합니다.</li>
+      <li><code>create()</code> 아래, <code>MovieRequest</code> 선언 위에 <code>update()</code>를 추가합니다. 도서 코드의 <code>Book</code>, <code>BookRequest</code>, <code>books</code>가 영화 코드에서는 무엇이 되는지 먼저 찾아보세요.</li>
+      <li>서버를 재시작한 뒤 <code>PUT /movies/{id}</code>의 <code>id</code>에 <code>2</code>, 본문에 <code>{"title":"코코 다시 보기"}</code>를 넣어 실행합니다.</li>
+      <li>같은 번호로 <code>GET</code>을 실행합니다. 응답의 번호는 <code>2</code>, 제목은 바꾼 제목이어야 합니다. <code>GET /movies</code>의 전체 개수도 확인합니다.</li>
+    </ol>
+    <details><summary>막히면 힌트 · 바꿀 곳 세 가지</summary><p><code>Book → Movie</code>, <code>BookRequest → MovieRequest</code>, <code>books → movies</code>로 바꾸세요. 주소 앞의 <code>/movies</code>는 클래스의 기존 <code>@RequestMapping</code>에 있습니다.</p></details>
+    <details><summary>작성한 메서드와 비교</summary><pre><code>    @PutMapping("/{id}")
+    public Movie update(@PathVariable("id") int id,
+                       @RequestBody MovieRequest request) {
+        if (movies.get(id) == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "영화를 찾을 수 없습니다.");
+        }
+
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "제목을 입력하세요.");
+        }
+
+        Movie updated = new Movie(id, request.title());
+        movies.put(id, updated);
+        return updated;
+    }</code></pre><button class="secondary screen-only" type="button" data-copy="previous">영화 메서드 복사</button></details>
+    <details><summary>완성 코드와 비교 · MovieController.java</summary><pre><code>package com.example.catalog;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/movies")
+public class MovieController {
+    private final HashMap&lt;Integer, Movie&gt; movies = new HashMap&lt;&gt;();
+    private int nextId = 3;
+
+    public MovieController() {
+        movies.put(1, new Movie(1, "인사이드 아웃"));
+        movies.put(2, new Movie(2, "코코"));
+    }
+
+    @GetMapping
+    public List&lt;Movie&gt; findAll() {
+        return movies.values().stream()
+                .sorted(Comparator.comparingInt(Movie::getId))
+                .toList();
+    }
+
+    @GetMapping("/{id}")
+    public Movie findById(@PathVariable("id") int id) {
+        Movie movie = movies.get(id);
+
+        if (movie == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "영화를 찾을 수 없습니다.");
+        }
+
+        return movie;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Movie create(@RequestBody MovieRequest request) {
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "제목을 입력하세요.");
+        }
+
+        int id = nextId++;
+        Movie movie = new Movie(id, request.title());
+        movies.put(id, movie);
+        return movie;
+    }
+
+    @PutMapping("/{id}")
+    public Movie update(@PathVariable("id") int id,
+                       @RequestBody MovieRequest request) {
+        if (movies.get(id) == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "영화를 찾을 수 없습니다.");
+        }
+
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "제목을 입력하세요.");
+        }
+
+        Movie updated = new Movie(id, request.title());
+        movies.put(id, updated);
+        return updated;
+    }
+
+    public record MovieRequest(String title) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></details>
+  </article>
+  <article id="rounds">
+    <h3>반복 미션 · 번호와 제목을 바꿔 보기</h3>
+    <p>매번 <strong>어느 번호를 바꿀지 적기 → 바꾸기 전 조회 → 수정 → 다시 조회</strong> 순서로 해보세요. 여러 미션을 이어서 할 때는 서버를 켜 둡니다.</p>
+    <div class="card"><h4>A · 같은 번호 두 번 수정</h4><p>번호 1의 제목을 <strong>첫 번째 제목</strong>으로 바꾸고 조회합니다. 다시 같은 번호를 <strong>두 번째 제목</strong>으로 바꾸고 조회합니다. 번호 2의 제목은 바뀌지 않았는지도 확인하세요.</p><details><summary>성공 기준</summary><p>1번에는 두 번째 제목만 남고, 2번의 제목과 전체 영화 수는 그대로입니다.</p></details></div>
+    <div class="card"><h4>B · 새 영화 등록 후 수정</h4><p><code>POST /movies</code>에 <code>{"title":"월-E"}</code>를 보내 받은 번호를 메모하세요. 그 번호로 제목을 <strong>월-E 다시 보기</strong>로 바꾼 뒤 단건 조회합니다. 등록할 때 붙은 번호가 그대로인지 보여 주세요.</p><details><summary>성공 기준</summary><p>등록은 <code>201</code>, 수정과 재조회는 각각 <code>200</code>입니다. 제목만 바뀝니다.</p></details></div>
+    <div class="card"><h4>C · 없는 번호와 빈 제목</h4><p><code>99999</code>번을 수정하면 어떤 결과가 나올까요? 먼저 예상한 뒤 실행하세요. 다음으로 기존 2번을 <code>{"title":""}</code>으로 바꿔 보고, 2번의 현재 제목을 다시 확인합니다.</p><details><summary>성공 기준</summary><p>없는 번호는 <code>404</code>, 기존 번호에 빈 제목은 <code>400</code>입니다. 2번 제목은 두 번째 요청 때문에 바뀌지 않습니다.</p></details></div>
+    <div class="card">
+      <h4>D · 같은 제목 보내기, 다른 결과 비교하기</h4>
+      <ol>
+        <li><code>GET /movies</code>로 현재 영화 수를 적습니다.</li>
+        <li><code>{"title":"또 보고 싶은 영화"}</code>를 <code>PUT /movies/{id}</code>로 2번에 보냅니다. 다시 목록을 조회해 영화 수를 적습니다.</li>
+        <li>같은 JSON을 이번에는 <code>POST /movies</code>로 보냅니다. 받은 번호와 목록의 영화 수를 확인합니다.</li>
+      </ol>
+      <details><summary>성공 기준</summary><p><code>PUT</code>에서는 번호가 2이고 전체 개수는 그대로입니다. <code>POST</code>에서는 다른 번호가 붙고 개수가 하나 늘어납니다. 마지막 목록에는 제목이 같은 영화가 두 편 있습니다.</p></details>
+    </div>
+    <div class="card">
+      <h4>E · 잘못된 번호로 수정하면?</h4>
+      <ol>
+        <li>1번과 2번의 현재 제목을 메모합니다. 2번의 제목만 <strong>오늘의 영화</strong>로 바꾸는 것이 목표입니다.</li>
+        <li>실행하기 전에 아래 코드가 들어가 있다면 실제로 몇 번이 바뀔지 예상합니다.</li>
+      </ol>
+      <pre><code>movies.put(1, updated);</code></pre>
+      <p>수정 메서드에서 이 한 줄에 써야 할 값을 적어 보고, 내 코드의 <code>put</code> 줄을 확인하세요. 올바른 코드로 2번을 수정한 뒤 1번과 2번을 각각 다시 조회합니다.</p>
+      <details><summary>답과 성공 기준</summary><p>코드가 숫자 <code>1</code>을 키로 쓰면, 주소로 2를 받아도 1번 자리가 바뀝니다. <code>movies.put(id, updated);</code>로 주소에서 받은 번호를 써야 합니다. 수정 후에는 1번 제목은 그대로이고 2번만 <strong>오늘의 영화</strong>입니다.</p></details>
+    </div>
+    <div class="card checkpoint">
+      <h4>F · 짝이 고른 번호로 다시 해보기</h4>
+      <p>짝이 목록에서 번호 하나와 새 제목을 정해 주면, 먼저 조회하고 제목을 수정한 뒤 같은 번호로 다시 조회하세요. 그다음 역할을 바꿔 다른 번호로 반복합니다. 혼자라면 번호와 제목 조합을 두 개 골라 연달아 실행하세요.</p>
+      <p><strong>보여 줄 것</strong> 바꾸기 전 제목과 바꾼 뒤 제목은 다르고, 두 조회의 영화 번호는 같습니다.</p>
+    </div>
+  </article>
+</section>
+</main>
+<script>
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const block = button.previousElementSibling;
+    const range = document.createRange();
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+      const label = button.textContent;
+      button.textContent = "복사됨";
+      setTimeout(() => { button.textContent = label; }, 1200);
+    } catch {
+      const selection = window.getSelection();
+      if (!selection) return;
+      range.selectNodeContents(block);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  });
+});
+
+</script>
+</body>
+</html>

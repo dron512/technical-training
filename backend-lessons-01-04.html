@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>백엔드 기초 A · 1장 · HashMap으로 만드는 첫 API</title>
+<style>
+:root{color-scheme:light;--ink:#142825;--muted:#4c605a;--line:#cdd8d0;--paper:#f5f3ed;--green:#185a46;--mint:#cdeede;--white:#fffcf6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-wrap:anywhere}
+main,.wrap{max-width:1060px;margin:auto;padding-inline:clamp(18px,5vw,52px)}
+header{background:var(--ink);color:#fff;padding:54px 0 40px;border-bottom:5px solid #92dabb}
+h1,h2,h3,p{margin-top:0} h1{font-size:clamp(36px,7vw,72px);line-height:1.12;letter-spacing:-.06em;margin-bottom:18px}
+h2{line-height:1.28;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em;margin-bottom:12px}
+h3{font-size:20px;line-height:1.45;margin-bottom:7px}
+.header-meta{color:#a7e6cc;font-weight:700;margin-bottom:12px}
+.intro{color:#e4eee8;max-width:650px;margin-bottom:24px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:#fff;border:1px solid #749687;border-radius:7px;padding:5px 11px;text-decoration:none}
+nav a:hover,nav a:focus-visible{background:#2c5245}
+.day-nav{margin-bottom:14px}
+.day-nav a{font-weight:700;padding:7px 15px}
+.day-nav a[aria-current="page"]{background:#cdeede;border-color:#cdeede;color:#142825}
+main{padding-block:32px 64px}
+section{margin:30px 0;scroll-margin-top:20px}
+.practice-heading{padding:20px clamp(16px,4vw,30px);border-radius:12px;background:#d9eee3;border-left:6px solid #185a46;margin:0 0 24px}
+.practice-heading h2{font-size:clamp(34px,6vw,58px);margin:0 0 5px}
+.practice-heading p{margin:0}
+.independent-heading{background:#e5e9fa;border-left-color:#424b8a}
+article+article{border-top:1px solid var(--line);margin-top:32px;padding-top:25px}
+article>h3{font-size:clamp(23px,4vw,31px)}
+.checkpoint{background:#e6efe8;border-left:4px solid var(--green)}
+.checkpoint p:last-child,.checkpoint ul:last-child{margin-bottom:0}
+.role{color:var(--green);font-weight:750;margin-bottom:4px}
+.lead,.muted{color:var(--muted)}
+.card,details{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
+summary{cursor:pointer;font-weight:750}
+summary + *{margin-top:12px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.flow div{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#e7efe8}
+.flow strong{display:block}
+ol,ul{padding-inline-start:25px}
+li+li{margin-top:5px}
+a{color:#135341}
+code,pre,textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-size:.92em} p code,li code,td code{background:#e9eee8;color:var(--ink);padding:1px 4px;border-radius:4px}
+pre{background:#172b25;color:#edf8f1;padding:13px 15px;border-radius:8px;line-height:1.5;overflow:auto;font-size:.9rem;margin:9px 0 13px;overflow-wrap:normal}
+pre code{font-size:inherit}
+button,input,textarea{font:inherit}
+button{color:#fff;background:var(--green);border:1px solid var(--green);border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{background:#0b4231}
+.secondary{color:#164b3b;background:var(--white)}
+.secondary:hover{background:var(--mint)}
+.lab{background:#e6f1e8;border-color:#a7c3b2}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lab-grid>*{min-width:0}
+textarea{width:100%;min-height:76px;padding:8px;border:1px solid #91a99b;border-radius:7px;background:white;font:14px/1.55 ui-monospace,monospace}
+.feedback{margin:12px 0 0}#book-title{display:block;width:100%;margin:7px 0 10px;padding:7px 9px;border:1px solid #91a99b;border-radius:7px}.output{min-height:110px;margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;background:var(--white)}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px}
+th{background:#e6efe8}
+aside{border-left:4px solid var(--green);background:#e6efe8;padding:10px 14px;margin-block:18px}
+footer{border-top:1px solid var(--line);padding-top:17px}
+:focus-visible{outline:3px solid #bb640d;outline-offset:3px}
+@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,details{padding-inline:13px}}
+@media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
+
+.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
+.completion h3{margin-bottom:6px}
+.completion p{margin-bottom:8px}
+.completion ul{list-style:none;margin:0;padding:0}
+.completion label{display:block;padding:5px 0;cursor:pointer}
+.completion input{margin:0 7px 0 0;accent-color:#424b8a}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="header-meta">백엔드 기초 A · 1장</p>
+    <h1>HashMap으로 만드는 첫 API</h1>
+    <p class="intro">HashMap으로 번호와 값을 연결해 보고, 도서 관리 API 시연에서 본 방법을 영화 관리 API에 적용합니다.</p>
+    <nav class="day-nav" aria-label="장 이동">
+      <a href="index.html">전체 목차</a>
+      <a href="backend-lessons-01-04.html" aria-current="page" title="HashMap으로 만드는 첫 API">1장</a>
+      <a href="backend-lessons-05-08.html" title="번호로 한 건 찾는 API">2장</a>
+      <a href="backend-day2-morning.html" title="번호는 그대로 두고 제목 바꾸기">3장</a>
+      <a href="backend-day2-afternoon.html" title="번호로 삭제하고 다시 확인하기">4장</a>
+      <a href="backend-day3-morning.html" title="저장 코드를 한곳으로 옮기기">5장</a>
+      <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
+      <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
+      <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
+      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
+      <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
+    </nav>
+    <nav aria-label="실습 구역 이동">
+      <a href="#guided">같이 해보기</a>
+      <a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section id="guided" aria-labelledby="guided-title">
+    <div class="practice-heading">
+      <h2 id="guided-title">같이 해보기</h2>
+      <p>HashMap으로 저장하기 → 콘솔에서 스트림으로 목록 만들기 → Spring Boot 프로젝트 열기 → 도서 API 시연</p>
+    </div>
+    <p>화면에 <strong>잠깐 멈춰 확인</strong>이 나오면 바로 실행하기 전에 먼저 예상해 보세요. 실행한 뒤 옆 사람과 결과를 비교하고, 코드에서 그 결과를 만든 줄을 하나씩 짚어 봅니다.</p>
+    <article id="lesson1">
+    <h3>HashMap이란?</h3>
+    <p><code>HashMap</code>은 <strong>키와 값을 한 쌍으로 저장</strong>하고, 나중에 키로 값을 찾는 자바의 자료구조입니다. 도서 목록에서는 <strong>책 번호가 키</strong>, <strong>책 제목이 값</strong>입니다.</p>
+    <h4>번호로 저장한 값 찾기</h4>
+    <p>아래 표에서 키 <strong>2</strong>에 연결된 값은 <strong>HTTP 기초</strong>입니다. 아래 버튼으로 저장된 키와 표에 없는 키를 각각 찾아봅시다.</p>
+    <table>
+      <thead><tr><th scope="col">책 번호 (키)</th><th scope="col">제목 (값)</th></tr></thead>
+      <tbody><tr><td>1</td><td>자바 입문</td></tr><tr><td>2</td><td>HTTP 기초</td></tr></tbody>
+    </table>
+    <div class="card lab screen-only">
+      <h4>번호를 먼저 골라 보세요</h4>
+      <div class="actions" aria-label="책 번호">
+        <button type="button" data-book="1">1번 책 찾기</button>
+        <button type="button" data-book="2">2번 책 찾기</button>
+        <button type="button" data-book="3">3번 책 찾기</button>
+      </div>
+      <p class="feedback" id="book-answer" aria-live="polite">버튼을 누르면 해당 번호의 책을 찾아줍니다.</p>
+    </div>
+    <h4>자바에서 저장하고 찾기</h4>
+    <div class="flow">
+      <div><strong>준비</strong>번호와 제목을 넣을 빈 표를 만듭니다.</div>
+      <div><strong>저장</strong><code>put(1, "자바 입문")</code></div>
+      <div><strong>조회</strong><code>get(1)</code> → 자바 입문</div>
+    </div>
+    <p><code>FirstMap.java</code>를 만들고 아래 코드를 같이 넣읍시다. <code>put</code> 두 줄에서 저장한 값을 읽고, 마지막 줄이 어느 번호를 찾는지 확인한 뒤 실행합니다. <code>println</code>은 찾은 제목을 콘솔에 보여줍니다.</p>
+    <h4>FirstMap.java</h4>
+    <pre><code>import java.util.HashMap;
+
+public class FirstMap {
+    public static void main(String[] args) {
+        HashMap&lt;Integer, String&gt; books = new HashMap&lt;&gt;();
+
+        books.put(1, "자바 입문");
+        books.put(2, "HTTP 기초");
+
+        System.out.println(books.get(1));
+    }
+}</code></pre>
+    <button class="secondary screen-only" type="button" data-copy="previous">FirstMap.java 복사</button>
+    <details>
+      <summary>처음이라면 · 파일 만들고 실행하는 순서</summary>
+      <ol>
+        <li>IDE에서 자바 프로젝트를 열고 <code>FirstMap</code>이라는 클래스를 만듭니다. 파일 이름과 <code>public class FirstMap</code>의 이름이 같아야 합니다.</li>
+        <li>파일이 기본 패키지에 있다면 위 코드 전체를 넣습니다. IDE가 맨 위에 <code>package ...;</code>를 만들어 줬다면 그 한 줄을 남기고, 아래에 위 코드를 넣습니다.</li>
+        <li><code>main</code> 옆의 실행 버튼을 누릅니다. 실행 창에서 <strong>자바 입문</strong>을 찾으면 첫 실행이 끝난 것입니다.</li>
+      </ol>
+    </details>
+    <p class="muted">첫 실행에서는 콘솔에 <strong>자바 입문</strong>이 한 줄 나옵니다. <code>Integer</code>는 번호, <code>String</code>은 제목의 자료형입니다.</p>
+    <h4>코드와 실행 결과를 한 줄씩 연결하기</h4>
+    <table>
+      <thead><tr><th scope="col">찾을 코드</th><th scope="col">이 줄을 지나면</th></tr></thead>
+      <tbody>
+        <tr><td><code>new HashMap&lt;&gt;()</code></td><td><code>books</code>가 가리키는 보관함이 생깁니다. 아직 책은 없습니다.</td></tr>
+        <tr><td><code>books.put(1, "자바 입문")</code></td><td>보관함에 <code>1 → 자바 입문</code>이 생깁니다.</td></tr>
+        <tr><td><code>books.put(2, "HTTP 기초")</code></td><td>1번은 그대로 있고, <code>2 → HTTP 기초</code>가 추가됩니다.</td></tr>
+        <tr><td><code>System.out.println(books.get(1))</code></td><td>안쪽의 <code>get(1)</code>이 먼저 제목을 찾습니다. 바깥의 <code>println</code>이 콘솔에 그 제목을 출력합니다.</td></tr>
+      </tbody>
+    </table>
+
+    <aside><strong>같이 확인</strong> 마지막 줄의 <code>get(1)</code>을 <code>get(2)</code>로 바꿔 다시 실행합니다. 번호가 바뀌면 어느 제목이 나오는지 비교합니다.</aside>
+    <div class="card">
+      <h4>예상하고 한 줄씩 바꿔 보기</h4>
+      <p>각 단계에서 먼저 콘솔에 무엇이 나올지 말해 보고 실행합니다. 필요한 <code>put</code> 줄은 마지막 <code>println</code> 위에 추가합니다.</p>
+      <ol>
+        <li><strong>없는 번호 찾기.</strong> 마지막 줄을 <code>System.out.println(books.get(3));</code>로 바꿉니다. 아직 3번을 저장하지 않았으니 콘솔에 무엇이 나올까요?</li>
+        <li><strong>새 번호 추가하기.</strong> <code>books.put(3, "스프링 첫걸음");</code>을 추가하고, 같은 <code>get(3)</code>을 다시 실행합니다.</li>
+        <li><strong>같은 번호에 다시 저장하기.</strong> 바로 아래에 <code>books.put(3, "SQL 입문");</code>을 한 줄 더 넣고 실행합니다. 3번에서 어느 제목이 나올까요?</li>
+      </ol>
+      <details><summary>예상한 결과와 비교하기</summary><p>콘솔에는 순서대로 <code>null</code>, <code>스프링 첫걸음</code>, <code>SQL 입문</code>이 나옵니다. <code>null</code>은 찾은 값이 없다는 뜻입니다. 같은 키에 다시 저장하면 값이 새 값으로 바뀝니다.</p></details>
+    </div>
+    <div class="card checkpoint">
+      <h4>잠깐 멈춰 확인 · 같은 번호에 저장하면?</h4>
+      <p>3번에 책 제목을 두 번 저장했을 때 <strong>저장된 번호는 총 몇 개</strong>이고, <strong>3번에서 읽히는 제목</strong>은 무엇인지 서로 설명해 보세요.</p>
+      <details><summary>답 확인</summary><p>번호는 1, 2, 3으로 총 세 개입니다. 3번은 마지막에 저장한 <strong>SQL 입문</strong>입니다.</p></details>
+    </div>
+    </article>
+    <article id="stream-practice">
+    <h3>List.of()로 스트림 정렬 연습하기</h3>
+    <p>먼저 책 번호가 <strong>3 → 1 → 2</strong>인 목록을 만듭니다. <code>List.of(...)</code>는 괄호 안에 적은 순서대로 책 객체를 담은 리스트를 만듭니다. 여기서 <code>new Book(3)</code>은 3번 책 한 권이고, <code>getId()</code>는 그 책의 번호를 읽는 메서드입니다.</p>
+    <pre><code>List&lt;Book&gt; books = List.of(new Book(3), new Book(1), new Book(2));</code></pre>
+    <h4>먼저 for문으로 담아 보기</h4>
+    <pre><code>List&lt;Book&gt; result = new ArrayList&lt;&gt;();
+for (Book book : books) {
+    result.add(book);
+}</code></pre>
+    <p><code>book</code>에 책이 3번, 1번, 2번 순으로 한 권씩 들어옵니다. <code>add(book)</code>을 할 때마다 그 순서 그대로 결과 목록에 추가됩니다.</p>
+
+    <h4>같은 작업을 스트림으로 써 보기</h4>
+    <pre><code>List&lt;Book&gt; result = books.stream().toList();</code></pre>
+    <p><code>stream()</code>은 책에 적용할 작업을 연결합니다. <code>toList()</code>는 처리한 책을 새 리스트로 모읍니다. 여기까지는 순서가 여전히 <strong>3 → 1 → 2</strong>입니다. 번호순으로 바꾸려면 두 호출 사이에 <code>sorted(...)</code>를 넣습니다.</p>
+
+    <h4>book -&gt; book.getId()와 Book::getId 읽기</h4>
+    <pre><code>Comparator&lt;Book&gt; byIdWithLambda =
+        Comparator.comparingInt(book -&gt; book.getId());
+Comparator&lt;Book&gt; byIdWithReference =
+        Comparator.comparingInt(Book::getId);</code></pre>
+    <p>첫 번째 예제의 화살표 부분이 람다식입니다. <strong>책 한 권이 들어오면 그 책의 번호를 가져온다</strong>고 읽습니다. <code>Book::getId</code>는 똑같은 동작을 기존 메서드 이름으로 가리키는 <strong>메서드 참조</strong>입니다. <code>comparingInt</code>는 그렇게 얻은 번호를 기준으로 작은 값부터 정렬합니다.</p>
+    <pre><code>List&lt;Book&gt; result = books.stream()
+        .sorted(Comparator.comparingInt(Book::getId))
+        .toList();</code></pre>
+    <table>
+      <thead><tr><th scope="col">코드</th><th scope="col">책에 하는 일</th><th scope="col">결과를 머릿속에 그려 보기</th></tr></thead>
+      <tbody>
+        <tr><td><code>books</code></td><td><code>List.of()</code>로 만든 목록에서 시작합니다.</td><td>3번 → 1번 → 2번</td></tr>
+        <tr><td><code>.stream()</code></td><td>책들에 적용할 작업을 연결할 수 있게 합니다.</td><td>같은 세 권이 다음 작업의 대상이 됩니다.</td></tr>
+        <tr><td><code>.sorted(Comparator.comparingInt(Book::getId))</code></td><td>각 책에서 번호를 읽어 작은 번호부터 정렬합니다.</td><td>1번 → 2번 → 3번</td></tr>
+        <tr><td><code>.toList()</code></td><td>정렬된 책을 리스트로 반환합니다.</td><td><code>result</code>에는 책 번호가 아니라 <strong>책 객체 세 개</strong>가 들어갑니다.</td></tr>
+      </tbody>
+    </table>
+    <p><code>Book::getId</code>가 돌려주는 번호는 정렬 기준으로만 쓰입니다. 그래서 나중에 <code>GET /books</code> 응답에서 번호와 제목을 함께 보여줄 수 있어요.</p>
+    <details>
+      <summary>같이 실행해 보기 · 서버 없이 StreamPractice.java</summary>
+      <pre><code>import java.util.Comparator;
+import java.util.List;
+
+public class StreamPractice {
+    static class Book {
+        private final int id;
+
+        Book(int id) {
+            this.id = id;
+        }
+
+        int getId() {
+            return id;
+        }
+    }
+
+    public static void main(String[] args) {
+        List&lt;Book&gt; books = List.of(new Book(3), new Book(1), new Book(2));
+        printIds("정렬 전", books);
+
+        List&lt;Book&gt; sorted = books.stream()
+                .sorted(Comparator.comparingInt(book -&gt; book.getId()))
+                .toList();
+
+        printIds("정렬 후", sorted);
+    }
+
+    private static void printIds(String label, List&lt;Book&gt; books) {
+        System.out.print(label + ":");
+        for (Book book : books) {
+            System.out.print(" " + book.getId());
+        }
+        System.out.println();
+    }
+}</code></pre>
+      <button class="secondary screen-only" type="button" data-copy="previous">StreamPractice.java 복사</button>
+      <ol>
+        <li><code>FirstMap.java</code>를 실행했던 자바 프로젝트에서 <code>StreamPractice.java</code>를 새로 만듭니다. 위 전체 코드를 넣고 <code>StreamPractice</code>의 <code>main</code>을 실행합니다.</li>
+        <li>콘솔의 <strong>정렬 전: 3 1 2</strong>와 <strong>정렬 후: 1 2 3</strong>을 비교합니다. <code>printIds</code>는 순서를 확인할 수 있게 번호를 한 줄에 출력하는 메서드입니다.</li>
+        <li><code>.sorted(...)</code> 줄의 <code>book -&gt; book.getId()</code>만 <code>Book::getId</code>로 바꿉니다. 다시 실행해서 정렬 후 순서가 그대로인지 확인합니다.</li>
+      </ol>
+    </details>
+    <div class="card">
+      <h4>빈칸 하나 채워 보기</h4>
+      <p>예제의 <code>List.of(...)</code>에서 맨 앞의 <code>new Book(3)</code>을 <code>new Book(4)</code>로 바꿔 봅시다. 아래 빈칸에 넣을 <strong>메서드 참조</strong>와 정렬 후 번호 순서를 예상한 뒤 확인합니다.</p>
+      <pre><code>List&lt;Book&gt; sorted = books.stream()
+        .sorted(Comparator.comparingInt(/* 여기에 입력 */))
+        .toList();</code></pre>
+      <details><summary>정답과 출력 확인</summary><p>빈칸은 <code>Book::getId</code>입니다. 바뀐 입력으로 실행하면 <strong>정렬 전: 4 1 2</strong>, <strong>정렬 후: 1 2 4</strong>가 나옵니다. 영화 실습에서도 같은 자리에 영화 객체의 번호를 꺼내는 메서드를 적으면 됩니다.</p></details>
+    </div>
+    <div class="card checkpoint">
+      <h4>잠깐 멈춰 확인 · 번호만 남았을까요?</h4>
+      <p>콘솔에는 번호만 보입니다. <code>sorted.get(0)</code>으로 꺼내는 값도 정수 <code>1</code>일까요? 옆 사람과 얘기한 뒤, 번호만 출력하게 만든 <code>printIds</code>의 코드 한 줄을 찾아보세요.</p>
+      <details><summary>답 확인</summary><p><code>sorted.get(0)</code>은 1번 <code>Book</code> 객체입니다. 콘솔에 번호만 나오는 이유는 <code>System.out.print(" " + book.getId())</code>에서 번호를 꺼내 출력했기 때문입니다.</p></details>
+    </div>
+
+    </article>
+    <article id="spring-setup">
+    <h3>Spring Boot 프로젝트 열기</h3>
+    <p>콘솔에서 책 목록을 만드는 코드를 먼저 실행했습니다. 이제 그 목록을 브라우저에도 돌려줄 수 있도록 Spring Boot 프로젝트를 시작합니다.</p>
+    <ol>
+      <li>Java 17 이상과 Gradle 9.x를 사용합니다. <code>catalog-lab</code> 폴더를 만들고, 안에 <code>settings.gradle</code>과 <code>build.gradle</code>을 작성합니다. <code>build.gradle</code>은 서버와 Swagger UI에 필요한 도구를 가져오는 설정입니다.</li>
+      <li>IDE에서 폴더를 Gradle 프로젝트로 열고 동기화합니다. <code>src/main/java</code> 아래 <code>com.example.catalog</code> 패키지를 만들고 <code>CatalogApplication.java</code>를 작성합니다. 이후 API에서 사용하는 <code>Book.java</code>, <code>BookController.java</code>, <code>Movie.java</code>, <code>MovieController.java</code>도 같은 패키지에 둡니다.</li>
+      <li>IDE에서 <code>CatalogApplication.main()</code>을 실행합니다. 터미널을 쓰면 프로젝트 폴더에서 <code>gradle bootRun</code>을 실행합니다.</li>
+    </ol>
+    <details>
+      <summary>파일을 어디에 만드는지 확인하기</summary>
+      <pre><code>catalog-lab/
+├── settings.gradle
+├── build.gradle
+└── src/main/java/
+    └── com/example/catalog/
+        └── CatalogApplication.java</code></pre>
+      <p>터미널에서 실행한다면 <code>build.gradle</code>이 있는 <code>catalog-lab</code> 폴더를 기준으로 합니다. 도서 시연 파일과 영화 실습 파일은 나중에 <code>CatalogApplication.java</code>와 같은 폴더에 둡니다.</p>
+    </details>
+    <details>
+      <summary>열어서 함께 작성하기 · Gradle 설정과 시작 클래스</summary>
+      <h3>settings.gradle</h3>
+      <pre><code>rootProject.name = 'catalog-lab'</code></pre>
+      <button class="secondary screen-only" type="button" data-copy="previous">settings.gradle 복사</button>
+      <h3>build.gradle</h3>
+      <pre><code>plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.1'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation platform('org.springframework.boot:spring-boot-dependencies:4.1.1')
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}</code></pre>
+      <button class="secondary screen-only" type="button" data-copy="previous">build.gradle 복사</button>
+      <h3>CatalogApplication.java</h3>
+      <pre><code>package com.example.catalog;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class CatalogApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(CatalogApplication.class, args);
+    }
+}</code></pre>
+      <button class="secondary screen-only" type="button" data-copy="previous">시작 클래스 복사</button>
+    </details>
+    <aside><strong>같이 확인</strong> IDE 실행 창에서 <code>Started CatalogApplication</code>이 나오면 영화 실습을 시작할 프로젝트가 준비된 상태입니다.</aside>
+    <details>
+      <summary>서버가 시작되지 않을 때</summary>
+      <ol>
+        <li>Gradle 동기화가 끝났는지, <code>CatalogApplication.java</code>가 <code>com.example.catalog</code> 패키지에 있는지 확인합니다.</li>
+        <li>실행 창에 <code>8080</code> 포트를 이미 사용 중이라는 오류가 나오면, IDE에서 앞서 실행한 앱을 중지한 뒤 다시 실행합니다.</li>
+      </ol>
+    </details>
+    </article>
+    <article id="lesson2">
+    <h3>도서 관리 API 시연 보기</h3>
+    <p>프로그램에 일을 요청하는 창구를 <strong>API</strong>라고 부릅니다. 같은 <code>/books</code> 주소에서 <code>GET</code>은 도서 목록을 읽고, <code>POST</code>는 도서 한 권을 등록합니다. 요청을 받은 서버가 돌려주는 내용을 <strong>응답</strong>이라고 합니다.</p>
+    <div class="card lab screen-only" aria-labelledby="lab-title">
+      <h4 id="lab-title">도서 목록 실습</h4>
+      <p>① 목록 보기 → ② 도서 등록 → ③ 목록 다시 보기 순서로 눌러 봅시다. 먼저 이 페이지에서 요청을 연습하고, 다음 단계에서 같은 동작을 실제 Swagger UI에서 실행합니다.</p>
+      <div class="lab-grid">
+        <div>
+          <label for="book-title"><strong>추가할 도서 제목</strong></label>
+          <input type="text" id="book-title" value="스프링 첫걸음">
+          <div class="actions">
+            <button type="button" id="get">① 목록 보기</button>
+            <button type="button" id="post">② 도서 등록</button>
+            <button type="button" id="get-again">③ 목록 다시 보기</button>
+            <button type="button" class="secondary" id="reset">초기화</button>
+          </div>
+        </div>
+        <div><strong>요청 · 응답</strong><pre class="output" id="response" aria-live="polite">① 목록 보기부터 눌러 보세요.</pre></div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th scope="col">방금 한 동작</th><th scope="col">실제 요청 이름</th><th scope="col">확인할 결과</th></tr></thead>
+      <tbody>
+        <tr><td>도서 목록 보기</td><td><code>GET /books</code></td><td>현재 목록을 받습니다.</td></tr>
+        <tr><td>도서 한 권 등록</td><td><code>POST /books</code></td><td>보낸 제목에 새 번호가 붙습니다.</td></tr>
+        <tr><td>도서 목록 다시 보기</td><td><code>GET /books</code></td><td>처음 두 권에 방금 추가한 도서가 더해집니다.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">화면의 <code>"id"</code>는 번호, <code>"title"</code>은 제목입니다. 도서 정보를 이렇게 글자로 주고받는 형식을 JSON이라고 합니다.</p>
+    <h4>시연에서 볼 코드와 결과</h4>
+    <p>콘솔 예제의 <code>books</code>는 리스트여서 바로 <code>books.stream()</code>을 호출했습니다. API의 <code>books</code>는 <code>HashMap</code>이므로 <code>books.values()</code>로 저장된 책을 꺼낸 뒤 <code>books.values().stream()</code>으로 시작합니다. 뒤의 정렬과 <code>toList()</code>는 같은 방식입니다. 이 코드는 <code>@GetMapping</code>에, 새 책을 저장하는 <code>books.put(...)</code>은 <code>@PostMapping</code>에 연결합니다.</p>
+    <p>화면에 나오는 도서 코드를 보면서, 방금 사용한 <code>put</code>이 어디에 쓰이는지 찾아봅시다. 영화 실습 때 이 코드를 다시 참고할 수 있습니다.</p>
+    <ol>
+      <li><code>Book.java</code>에서 번호와 제목을 찾고, <code>BookController.java</code>에서 <code>books.put(...)</code> 두 줄에 어떤 책을 저장하는지 읽어 봅니다.</li>
+      <li>Swagger UI에서 <code>GET /books</code>를 실행하면 기본 도서 두 권이 표시됩니다. 코드에서는 <code>@GetMapping</code>이 붙은 메서드가 이 요청을 받습니다.</li>
+      <li><code>POST /books</code>로 <code>{"title":"스프링 첫걸음"}</code>을 보내면 새 책의 번호가 표시됩니다. 다시 <code>GET /books</code>를 눌렀을 때 목록에 추가되는지 확인합니다.</li>
+    </ol>
+    <details>
+      <summary>시연 결과를 한 단계씩 확인하기</summary>
+      <ol>
+        <li><strong>조회.</strong> <code>GET /books</code>의 응답 코드 <code>200</code>과 응답 본문의 <code>[ ... ]</code>를 봅니다. 대괄호 안에 책 두 권이 들어 있습니다.</li>
+        <li><strong>등록.</strong> 요청 본문에 제목만 적습니다. 응답 코드 <code>201</code>과 <code>{"id":3,"title":"스프링 첫걸음"}</code>을 확인합니다. 요청에 없었던 번호를 서버가 붙였습니다.</li>
+        <li><strong>다시 조회.</strong> 응답에서 같은 번호와 제목을 찾습니다. 앞에서 한 <code>put</code>이 목록에도 반영됐는지 확인하는 단계입니다.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>시연 코드 펼치기 · Book.java와 BookController.java</summary>
+      <h3>Book.java</h3>
+      <pre><code>package com.example.catalog;
+
+public class Book {
+    private final int id;
+    private final String title;
+
+    public Book(int id, String title) {
+        this.id = id;
+        this.title = title;
+    }
+
+    public int getId() { return id; }
+    public String getTitle() { return title; }
+}</code></pre>
+      <button class="secondary screen-only" type="button" data-copy="previous">Book.java 복사</button>
+      <h3>BookController.java</h3>
+      <pre><code>package com.example.catalog;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/books")
+public class BookController {
+    private final HashMap&lt;Integer, Book&gt; books = new HashMap&lt;&gt;();
+    private int nextId = 3;
+
+    public BookController() {
+        books.put(1, new Book(1, "자바 입문"));
+        books.put(2, new Book(2, "HTTP 기초"));
+    }
+
+    @GetMapping
+    public List&lt;Book&gt; findAll() {
+        return books.values().stream()
+                .sorted(Comparator.comparingInt(Book::getId))
+                .toList();
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Book create(@RequestBody BookRequest request) {
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "제목을 입력하세요.");
+        }
+
+        int id = nextId++;
+        Book book = new Book(id, request.title());
+        books.put(id, book);
+        return book;
+    }
+
+    public record BookRequest(String title) {}
+}</code></pre>
+      <button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button>
+    </details>
+    <table>
+      <thead><tr><th scope="col">코드에서 찾을 표시</th><th scope="col">방금 보낸 요청</th></tr></thead>
+      <tbody>
+        <tr><td><code>@GetMapping</code></td><td>도서 목록을 달라는 GET 요청</td></tr>
+        <tr><td><code>@PostMapping</code></td><td>도서를 등록하는 POST 요청</td></tr>
+      </tbody>
+    </table>
+
+    <aside><strong>시연 확인</strong> <code>GET /books</code>에서 처음 두 권이 보이고, <code>POST /books</code>를 실행한 뒤 다시 조회하면 새 책이 포함된 세 권이 보입니다.</aside>
+    <div class="card checkpoint">
+      <h4>잠깐 멈춰 확인 · 무엇이 목록을 바꿨나요?</h4>
+      <p>같은 도서 목록을 <code>GET</code>으로 한 번 더 불러오면 책이 늘어날까요? 먼저 예상하고 시연 화면에서 확인하세요. 도서가 실제로 추가된 요청과, 저장을 담당한 코드 <code>books.put(...)</code>을 연결해 말해 봅니다.</p>
+      <details><summary>답 확인</summary><p><code>GET</code>을 한 번 더 실행해도 책 수는 그대로입니다. 새 책이 추가된 요청은 <code>POST</code>입니다.</p></details>
+    </div>
+    </article>
+  
+  <article class="guided-run" aria-label="단계별 따라 하기">
+    <h3>같은 화면에서 첫 실행부터 도서 등록까지</h3>
+    <p>한 단계의 결과를 본 뒤 다음 화면으로 넘어갑니다. 처음에는 <strong>콘솔의 한 줄</strong>을, 마지막에는 <strong>Swagger 응답의 번호와 제목</strong>을 확인합니다.</p>
+    <h4>자바 실행 · 한 글자만 바꿔 보기</h4><p><code>FirstMap.java</code>의 <code>main</code>을 실행합니다. 나온 제목을 적은 뒤 마지막 줄의 <code>get(1)</code>을 <code>get(2)</code>로 바꿔 다시 실행합니다.</p><p><strong>화면에서 확인</strong> 첫 실행은 <code>자바 입문</code>, 두 번째 실행은 <code>HTTP 기초</code>입니다.</p><h4>스트림 실행 · 정렬 전과 후 비교</h4><p>별도 파일인 <code>StreamPractice.java</code>의 <code>main</code>을 실행합니다. 정렬할 때 쓰는 <code>book -&gt; book.getId()</code>만 <code>Book::getId</code>로 바꾸고 한 번 더 실행합니다.</p><p><strong>화면에서 확인</strong> 두 번 모두 정렬 전은 <code>3 1 2</code>, 후는 <code>1 2 3</code>입니다.</p><h4>Swagger · 조회하고 제목 하나 보내기</h4><p><code>CatalogApplication</code>을 실행한 뒤 도서 목록을 먼저 조회합니다. <code>POST /books</code>를 펼쳐 <strong>Try it out</strong>을 누르고 <code>{"title":"첫 API 도서"}</code>를 넣은 뒤 실행합니다. <code>GET /books</code>를 다시 실행합니다.</p><p><strong>화면에서 확인</strong> 등록은 <code>201</code>이고 응답에 번호가 생깁니다. 목록을 다시 보면 방금 넣은 제목이 한 줄 추가됩니다.</p>
+    <details><summary>다음 단계로 가기 전에</summary><p>콘솔 예제는 각 파일의 <code>main</code>을, Swagger 실습은 <code>CatalogApplication</code>을 실행합니다. 화면에 무엇을 실행했는지 모를 때 먼저 IDE의 실행 탭 이름을 확인하세요.</p></details>
+  </article>
+</section>
+  <section id="independent" aria-labelledby="independent-title">
+    <div class="practice-heading independent-heading">
+      <h2 id="independent-title">스스로 해보기</h2>
+      <p>도서 시연 코드를 참고해 영화 목록 조회와 등록을 내 프로젝트에서 완성하세요.</p>
+    </div>
+    <div id="completion" class="card completion">
+      <h3>이 장의 완료 기준</h3>
+      <p>두 요청을 내 영화 API에서 실행해 봅니다.</p>
+      <ul>
+      <li><label><input type="checkbox"> <code>GET /movies</code>에서 기본 영화 두 편의 <code>id</code>와 <code>title</code>을 확인했습니다.</label></li>
+      <li><label><input type="checkbox"> <code>POST /movies</code>에 내가 고른 제목을 보내 <code>201</code>과 새 번호를 받았습니다.</label></li>
+      <li><label><input type="checkbox"> 목록을 다시 조회해 방금 받은 번호와 제목이 추가된 것을 확인했습니다.</label></li>
+      </ul>
+    </div>
+    <aside><strong>막히면 마지막으로 성공한 화면부터 확인</strong> 앱 실행이 안 되면 IDE의 첫 오류 메시지를, 앱은 실행됐는데 <code>/movies</code>가 보이지 않으면 Swagger 목록과 <code>MovieController.java</code>를, 응답이 예상과 다르면 요청 주소·상태 코드·응답 본문을 함께 보여주세요.</aside>
+    <article id="lesson3">
+    <h3>영화 목록 조회 만들기</h3>
+    <p>같이 열어 둔 프로젝트에서 시작하세요. <a href="#lesson2">도서 시연 코드</a>를 참고해 자신의 <code>GET /movies</code>를 만듭니다. 실행 결과에 영화 두 편의 번호와 제목이 나오면 됩니다.</p>
+    <details>
+      <summary>무엇부터 바꿀지 모르겠다면 · 도서와 영화 코드 비교</summary>
+      <table>
+        <thead><tr><th scope="col">어디를 볼까요?</th><th scope="col">도서 시연에서 찾을 것</th><th scope="col">영화 코드에 쓸 것</th></tr></thead>
+        <tbody>
+          <tr><td>번호와 제목을 담는 파일</td><td><code>Book.java</code></td><td><code>Movie.java</code>. <code>id</code>와 <code>title</code>을 씁니다.</td></tr>
+          <tr><td>요청을 받는 파일</td><td><code>BookController.java</code></td><td><code>MovieController.java</code>. 두 파일을 같은 패키지에 둡니다.</td></tr>
+          <tr><td>요청 주소</td><td><code>@RequestMapping("/books")</code></td><td><code>@RequestMapping("/movies")</code></td></tr>
+          <tr><td>저장소와 목록</td><td><code>books</code>와 <code>List&lt;Book&gt;</code></td><td><code>movies</code>와 <code>List&lt;Movie&gt;</code></td></tr>
+        </tbody>
+      </table>
+    </details>
+    <ol>
+      <li><strong>파일 하나 만들기.</strong> <code>CatalogApplication.java</code>가 있는 패키지에 <code>Movie.java</code>를 추가하세요. <code>Book.java</code>를 참고해 <code>id</code>, <code>title</code>, 두 값을 받는 생성자, 그리고 값을 꺼내는 <code>getId()</code>와 <code>getTitle()</code>을 작성합니다.</li>
+      <li><strong>요청 주소 붙이기.</strong> 같은 곳에 <code>MovieController.java</code>를 만드세요. 클래스 선언 위에 <code>@RestController</code>와 <code>@RequestMapping("/movies")</code>를 둡니다. <code>/movies</code>는 이 클래스가 맡는 주소입니다.</li>
+      <li><strong>영화 두 편 저장하기.</strong> 클래스 안에 <code>HashMap&lt;Integer, Movie&gt;</code> 저장소를 만들고 이름을 <code>movies</code>로 정하세요. <code>MovieController()</code> 생성자 안에서 <code>put</code>을 두 번 실행해 1번과 2번에 원하는 제목을 붙입니다.</li>
+      <li><strong>목록 응답 만들기.</strong> 생성자의 닫는 중괄호 <code>}</code> 뒤에 <code>findAll()</code> 메서드를 추가하고, 바로 위에 <code>@GetMapping</code>을 붙이세요. <code>movies.values()</code>에서 시작하고, 번호순으로 정렬한 <code>List&lt;Movie&gt;</code>를 반환합니다.</li>
+      <li><strong>조회가 되는지 먼저 확인하기.</strong> 파일을 모두 저장하고 IDE에서 서버를 중지한 뒤 <code>CatalogApplication</code>을 다시 실행하세요. Swagger UI를 새로고침해 <code>GET /movies → Try it out → Execute</code> 순서로 실행합니다. 두 편이 보이면 다음 단계로 넘어갑니다.</li>
+    </ol>
+    <details><summary>막히면 힌트</summary><p><code>BookController</code>에서 <code>@RequestMapping("/books")</code>, <code>books.put(...)</code>, <code>@GetMapping</code>이 붙은 메서드를 찾아보세요. 도서의 <code>books.values()</code>를 <code>movies.values()</code>로 바꾸고, 정렬할 때 <code>Book::getId</code> 대신 영화 한 편에서 번호를 꺼내는 <code>Movie::getId</code>를 사용하세요.</p></details>
+    <details><summary>성공 기준 확인</summary><p>상태 코드가 <code>200</code>이고 응답 본문에 <code>id</code>가 1과 2인 영화가 나옵니다. 두 영화의 <code>title</code>이 내가 고른 제목과 일치해야 합니다.</p></details>
+    <p><strong>등록으로 넘어가기 전</strong> 내 화면에서 영화 두 편을 보여주고, 영화 번호순으로 정렬하게 만든 코드 한 줄을 가리켜 설명하세요.</p>
+    <details><summary>GET /movies가 목록에 보이지 않는다면</summary><p><code>MovieController.java</code>에 <code>@RestController</code>, <code>@RequestMapping("/movies")</code>, <code>@GetMapping</code>이 있는지 찾아보세요. 세 표시를 확인했다면 실행 중인 앱을 중지하고 다시 실행한 뒤 Swagger UI를 새로고침합니다.</p></details>
+    <details>
+      <summary>완성 코드 확인 · Movie.java</summary>
+      <pre><code>package com.example.catalog;
+
+public class Movie {
+    private final int id;
+    private final String title;
+
+    public Movie(int id, String title) {
+        this.id = id;
+        this.title = title;
+    }
+
+    public int getId() { return id; }
+    public String getTitle() { return title; }
+}</code></pre>
+      <button class="secondary screen-only" type="button" data-copy="previous">Movie.java 복사</button>
+    </details>
+    <details>
+      <summary>완성 코드 확인 · MovieController.java (목록 조회)</summary>
+      <pre><code>package com.example.catalog;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/movies")
+public class MovieController {
+    private final HashMap&lt;Integer, Movie&gt; movies = new HashMap&lt;&gt;();
+
+    public MovieController() {
+        movies.put(1, new Movie(1, "인사이드 아웃"));
+        movies.put(2, new Movie(2, "코코"));
+    }
+
+    @GetMapping
+    public List&lt;Movie&gt; findAll() {
+        return movies.values().stream()
+                .sorted(Comparator.comparingInt(Movie::getId))
+                .toList();
+    }
+}</code></pre>
+      <button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button>
+    </details>
+    </article>
+    <article id="lesson4">
+    <h3>영화 등록까지 완성하기</h3>
+    <p>앞에서 만든 <code>MovieController.java</code>에 <code>POST /movies</code>를 추가하세요. Swagger UI에서 제목을 보내면 새 번호가 붙고, 다시 목록을 조회했을 때 그 영화가 보여야 합니다.</p>
+    <ol>
+      <li><strong>다음 번호 준비.</strong> 영화 두 편이 이미 있으므로 다음에 줄 번호는 3입니다. 그 번호를 기억하는 필드를 만드세요.</li>
+      <li><strong>등록 메서드 작성.</strong> 도서 등록 메서드를 참고해 요청 본문의 제목을 받고, 새 번호로 영화 객체를 만들어 저장한 뒤 반환하세요.</li>
+      <li><strong>Swagger UI에서 등록.</strong> 저장하고 서버를 재시작한 뒤 Swagger UI를 새로고침합니다. <code>POST /movies</code>를 펼쳐 <strong>Try it out</strong>을 누르고, 요청 본문에 <code>{"title":"월-E"}</code> 또는 원하는 제목을 넣습니다. <strong>Execute</strong>를 눌러 응답 코드와 새 번호를 확인합니다.</li>
+      <li><strong>결과 비교.</strong> 등록 응답의 번호를 확인한 다음, <code>GET /movies</code>의 목록에서 같은 번호와 제목을 찾아보세요.</li>
+    </ol>
+    <details>
+      <summary>막히면 힌트 · 세 곳을 순서대로 수정</summary>
+      <ol>
+        <li>저장소 필드 바로 아래에 <code>private int nextId = 3;</code>을 추가합니다.</li>
+        <li>클래스 안의 마지막 닫는 중괄호 <code>}</code> 앞에 <code>public record MovieRequest(String title) {}</code>를 추가합니다. 요청의 제목을 받을 그릇입니다.</li>
+        <li>같은 클래스 안에 <code>@PostMapping</code>이 붙은 등록 메서드를 만듭니다. 요청을 <code>MovieRequest</code>로 받고, <code>nextId</code>로 번호를 정해 만든 영화를 <code>movies.put(...)</code>으로 저장한 뒤 반환합니다. 메서드를 찾을 수 없거나 빨간 밑줄이 남으면 아래 완성 코드의 <code>import</code>와 메서드 선언부터 비교해 보세요.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>등록 기능을 한 줄씩 따라가기</summary>
+      <ol>
+        <li><code>@RequestBody MovieRequest request</code>는 요청 본문의 제목을 <code>request</code>에 담습니다. <code>request.title()</code>로 그 제목을 읽습니다.</li>
+        <li><code>int id = nextId++;</code>는 현재 번호를 이번 영화에 주고, 다음 요청에 줄 번호를 1 늘립니다. 첫 등록에서는 <code>id</code>가 3이고 <code>nextId</code>가 4가 됩니다.</li>
+        <li><code>movies.put(id, movie)</code>는 영화 한 편을 저장합니다. <code>return movie</code>는 방금 저장한 영화 한 편을 응답으로 돌려줍니다.</li>
+      </ol>
+    </details>
+    <details><summary>성공 기준 확인</summary><ul><li>첫 등록 응답은 <code>201</code>이며 <code>id</code>가 <code>3</code>입니다.</li><li>다시 조회하면 <code>200</code>과 함께 영화 세 편이 나옵니다.</li><li>빈 제목 <code>{"title":""}</code>으로 등록하면 <code>400</code>이고, 목록은 세 편 그대로입니다.</li></ul></details>
+    <details>
+      <summary>완성 코드 확인 · MovieController.java (목록 조회와 등록)</summary>
+      <pre><code>package com.example.catalog;
+
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/movies")
+public class MovieController {
+    private final HashMap&lt;Integer, Movie&gt; movies = new HashMap&lt;&gt;();
+    private int nextId = 3;
+
+    public MovieController() {
+        movies.put(1, new Movie(1, "인사이드 아웃"));
+        movies.put(2, new Movie(2, "코코"));
+    }
+
+    @GetMapping
+    public List&lt;Movie&gt; findAll() {
+        return movies.values().stream()
+                .sorted(Comparator.comparingInt(Movie::getId))
+                .toList();
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Movie create(@RequestBody MovieRequest request) {
+        if (request.title() == null || request.title().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "제목을 입력하세요.");
+        }
+
+        int id = nextId++;
+        Movie movie = new Movie(id, request.title());
+        movies.put(id, movie);
+        return movie;
+    }
+
+    public record MovieRequest(String title) {}
+}</code></pre>
+      <button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button>
+    </details>
+    <aside><strong>실습 완료</strong> <code>POST /movies</code>의 등록 응답에서 받은 번호를 보여 주세요. 이어서 <code>GET /movies</code> 목록에서 같은 번호와 제목을 찾고, 두 결과를 각각 캡처하세요.</aside>
+    <details>
+      <summary>먼저 끝났다면 · 다음 등록 결과 예상하기</summary>
+      <p>서버를 재시작하지 않고 영화 한 편을 더 등록해 보세요. 실행하기 전에 새 번호와 전체 목록의 개수를 예상하고, 등록 후 다시 조회해서 확인하세요.</p>
+      <p>앞에서 한 편만 성공적으로 등록했다면 새 번호는 <strong>4</strong>, 전체 목록은 <strong>네 편</strong>이 됩니다. 빈 제목으로 실패했던 요청은 번호를 사용하지 않습니다.</p>
+    </details>
+    </article>
+  </section>
+  <footer>
+    <p class="muted">실행 환경 참고 · <a href="https://docs.spring.io/spring-boot/system-requirements.html">Spring Boot 시스템 요구 사항</a> · <a href="https://springdoc.org/">springdoc OpenAPI 공식 문서</a></p>
+  </footer>
+</main>
+<script>
+const titlesByBookNumber = {
+  1: "자바 입문",
+  2: "HTTP 기초"
+};
+const bookAnswer = document.querySelector("#book-answer");
+document.querySelectorAll("[data-book]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const number = button.dataset.book;
+    const title = titlesByBookNumber[number];
+    bookAnswer.textContent = title
+      ? number + "번 → " + title
+      : number + "번은 표에 없습니다.";
+  });
+});
+
+const initialBooks = [
+  { id: 1, title: "자바 입문" },
+  { id: 2, title: "HTTP 기초" }
+];
+let books = [...initialBooks];
+const bookTitle = document.querySelector("#book-title");
+const response = document.querySelector("#response");
+const showBooks = () => {
+  response.textContent = "GET /books\n\n" + JSON.stringify(books, null, 2);
+};
+document.querySelector("#get").addEventListener("click", showBooks);
+document.querySelector("#get-again").addEventListener("click", showBooks);
+document.querySelector("#post").addEventListener("click", () => {
+  const title = bookTitle.value.trim();
+  if (!title) {
+    response.textContent = "등록할 도서 제목을 입력하세요.";
+    bookTitle.focus();
+    return;
+  }
+  const book = { id: books.length + 1, title };
+  books.push(book);
+  response.textContent = "POST /books\n\n" + JSON.stringify(book, null, 2);
+});
+document.querySelector("#reset").addEventListener("click", () => {
+  books = [...initialBooks];
+  bookTitle.value = bookTitle.defaultValue;
+  response.textContent = "도서 목록을 초기 상태로 돌렸습니다. ① 목록 보기부터 눌러 보세요.";
+});
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const block = button.previousElementSibling;
+    const range = document.createRange();
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+      const label = button.textContent;
+      button.textContent = "복사됨";
+      setTimeout(() => { button.textContent = label; }, 1200);
+    } catch {
+      const selection = window.getSelection();
+      if (!selection) return;
+      range.selectNodeContents(block);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  });
+});
+</script>
+</body>
+</html>

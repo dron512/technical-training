@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>백엔드 기초 A · 7장 · 다시 켜도 남는 저장소 만들기</title>
+<style>
+:root{color-scheme:light;--ink:#142825;--muted:#4c605a;--line:#cdd8d0;--paper:#f5f3ed;--green:#185a46;--mint:#cdeede;--white:#fffcf6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-wrap:anywhere}
+main,.wrap{max-width:1060px;margin:auto;padding-inline:clamp(18px,5vw,52px)}
+header{background:var(--ink);color:#fff;padding:54px 0 40px;border-bottom:5px solid #92dabb}
+h1,h2,h3,p{margin-top:0} h1{font-size:clamp(36px,7vw,72px);line-height:1.12;letter-spacing:-.06em;margin-bottom:18px}
+h2{line-height:1.28;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em;margin-bottom:12px}
+h3{font-size:20px;line-height:1.45;margin-bottom:7px}
+.header-meta{color:#a7e6cc;font-weight:700;margin-bottom:12px}
+.intro{color:#e4eee8;max-width:650px;margin-bottom:24px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:#fff;border:1px solid #749687;border-radius:7px;padding:5px 11px;text-decoration:none}
+nav a:hover,nav a:focus-visible{background:#2c5245}
+.day-nav{margin-bottom:14px}
+.day-nav a{font-weight:700;padding:7px 15px}
+.day-nav a[aria-current="page"]{background:#cdeede;border-color:#cdeede;color:#142825}
+main{padding-block:32px 64px}
+section{margin:30px 0;scroll-margin-top:20px}
+.practice-heading{padding:20px clamp(16px,4vw,30px);border-radius:12px;background:#d9eee3;border-left:6px solid #185a46;margin:0 0 24px}
+.practice-heading h2{font-size:clamp(34px,6vw,58px);margin:0 0 5px}
+.practice-heading p{margin:0}
+.independent-heading{background:#e5e9fa;border-left-color:#424b8a}
+article+article{border-top:1px solid var(--line);margin-top:32px;padding-top:25px}
+article>h3{font-size:clamp(23px,4vw,31px)}
+.checkpoint{background:#e6efe8;border-left:4px solid var(--green)}
+.checkpoint p:last-child,.checkpoint ul:last-child{margin-bottom:0}
+.role{color:var(--green);font-weight:750;margin-bottom:4px}
+.lead,.muted{color:var(--muted)}
+.card,details{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
+summary{cursor:pointer;font-weight:750}
+summary + *{margin-top:12px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.flow div{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#e7efe8}
+.flow strong{display:block}
+ol,ul{padding-inline-start:25px}
+li+li{margin-top:5px}
+a{color:#135341}
+code,pre,textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-size:.92em} p code,li code,td code{background:#e9eee8;color:var(--ink);padding:1px 4px;border-radius:4px}
+pre{background:#172b25;color:#edf8f1;padding:13px 15px;border-radius:8px;line-height:1.5;overflow:auto;font-size:.9rem;margin:9px 0 13px;overflow-wrap:normal}
+pre code{font-size:inherit}
+button,input,textarea{font:inherit}
+button{color:#fff;background:var(--green);border:1px solid var(--green);border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{background:#0b4231}
+.secondary{color:#164b3b;background:var(--white)}
+.secondary:hover{background:var(--mint)}
+.lab{background:#e6f1e8;border-color:#a7c3b2}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lab-grid>*{min-width:0}
+textarea{width:100%;min-height:76px;padding:8px;border:1px solid #91a99b;border-radius:7px;background:white;font:14px/1.55 ui-monospace,monospace}
+.feedback{margin:12px 0 0}#book-title{display:block;width:100%;margin:7px 0 10px;padding:7px 9px;border:1px solid #91a99b;border-radius:7px}.output{min-height:110px;margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;background:var(--white)}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px}
+th{background:#e6efe8}
+aside{border-left:4px solid var(--green);background:#e6efe8;padding:10px 14px;margin-block:18px}
+footer{border-top:1px solid var(--line);padding-top:17px}
+:focus-visible{outline:3px solid #bb640d;outline-offset:3px}
+@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,details{padding-inline:13px}}
+@media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
+
+.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
+.completion h3{margin-bottom:6px}
+.completion p{margin-bottom:8px}
+.completion ul{list-style:none;margin:0;padding:0}
+.completion label{display:block;padding:5px 0;cursor:pointer}
+.completion input{margin:0 7px 0 0;accent-color:#424b8a}
+</style>
+</head>
+<body>
+
+
+<header><div class="wrap">
+    <p class="header-meta">백엔드 기초 A · 7장</p>
+    <h1>다시 켜도 남는 저장소 만들기</h1><p class="intro">메모리 저장에서 파일에 기록하는 H2로 바꾸고, 같은 번호가 재시작 뒤에도 남는지 확인합니다.</p>
+    <nav class="day-nav" aria-label="장 이동">
+      <a href="index.html">전체 목차</a>
+      <a href="backend-lessons-01-04.html" title="HashMap으로 만드는 첫 API">1장</a>
+      <a href="backend-lessons-05-08.html" title="번호로 한 건 찾는 API">2장</a>
+      <a href="backend-day2-morning.html" title="번호는 그대로 두고 제목 바꾸기">3장</a>
+      <a href="backend-day2-afternoon.html" title="번호로 삭제하고 다시 확인하기">4장</a>
+      <a href="backend-day3-morning.html" title="저장 코드를 한곳으로 옮기기">5장</a>
+      <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
+      <a href="backend-day4-morning.html" aria-current="page" title="다시 켜도 남는 저장소 만들기">7장</a>
+      <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
+      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
+      <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
+    </nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">추가 실습</a></nav>
+</div></header>
+<main>
+<section id="guided" aria-labelledby="guided-title">
+<div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 예제로 먼저 확인합니다.</p></div>
+<article><h3>서버를 껐다 켰을 때 뭐가 남을까요?</h3>
+ <p>먼저 6장 코드로 책 한 권을 등록하고 번호를 적습니다. 서버를 다시 시작해 조회하면 직접 넣은 책은 사라집니다. 이번에는 <strong>파일 모드 H2</strong>를 연결하여 같은 실험을 다시 합니다.</p>
+ <ol><li>실행 중인 앱을 중지합니다. <code>build.gradle</code>의 기존 <code>dependencies { ... }</code> 안에 아래 두 줄을 추가하고 Gradle 동기화를 실행합니다.</li><li><code>src/main/resources/application.properties</code>에 아래 설정을 넣습니다. 기존에 같은 키가 있다면 해당 줄을 바꿉니다. <code>catalog-lab</code>을 실행 폴더로 유지하면 같은 DB 파일에 연결합니다.</li></ol>
+ <h4>build.gradle의 dependencies에 추가</h4><pre><code>implementation &#x27;org.springframework.boot:spring-boot-starter-data-jpa&#x27;
+runtimeOnly &#x27;com.h2database:h2&#x27;</code></pre><button class="secondary screen-only" type="button" data-copy="previous">의존성 두 줄 복사</button>
+ <h4>application.properties</h4><pre><code>spring.datasource.url=jdbc:h2:file:./catalog-data
+spring.datasource.username=sa
+spring.datasource.password=
+spring.jpa.hibernate.ddl-auto=update</code></pre><button class="secondary screen-only" type="button" data-copy="previous">H2 설정 복사</button>
+ <aside><strong>기본 목록이 비어도 정상</strong> 이전 HashMap 데이터는 DB로 복사되지 않습니다. 처음 생성한 DB에서는 직접 데이터를 등록합니다. 이 장에서는 등록과 조회를 확인하고, 수정과 삭제는 8장에서 추가합니다.</aside>
+ </article>
+ <article><h3>도서 등록과 조회를 H2로 실행하기</h3>
+ <ol><li><code>Book.java</code>를 교체합니다. <code>@Entity</code>는 이 클래스를 테이블에 저장할 대상으로 표시하고, <code>@Id</code>와 <code>@GeneratedValue</code>는 번호를 DB에서 정하게 합니다.</li><li><code>BookRepository.java</code>를 <code>JpaRepository</code>를 상속하는 예제 인터페이스로 교체합니다. 오늘은 <code>save()</code>가 저장하고 <code>findById()</code>가 번호로 찾는다는 것만 확인합니다.</li><li><code>BookService.java</code>와 <code>BookController.java</code>도 이 장의 예제로 교체합니다. 영화 파일도 아래 영화용 예제 네 개로 교체한 다음 서버를 한 번에 실행합니다. 이전 영화 코드의 직접 번호 지정 방식은 새 Entity 생성자와 맞지 않으므로 두 쪽을 함께 바꿉니다.</li><li><code>POST /books</code>에 <code>{"title":"H2 도서 실습"}</code>를 보냅니다. 받은 번호를 적고 같은 번호로 조회한 뒤, 서버를 다시 시작해 한 번 더 조회합니다.</li></ol>
+ <details><summary>전체 코드 펼치기 · 도서</summary><h4>Book.java</h4><pre><code>package com.example.catalog;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
+public class Book {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+    private String title;
+
+    protected Book() {}
+
+    public Book(String title) {
+        this.title = title;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void changeTitle(String title) {
+        this.title = title;
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">Book.java 복사</button><h4>BookRepository.java</h4><pre><code>package com.example.catalog;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookRepository extends JpaRepository&lt;Book, Integer&gt; {}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookRepository.java 복사</button><h4>BookService.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class BookService {
+    private final BookRepository repository;
+
+    public BookService(BookRepository repository) {
+        this.repository = repository;
+    }
+
+    public List&lt;Book&gt; findAll() {
+        return repository.findAll(Sort.by(&quot;id&quot;));
+    }
+
+    public Book findById(int id) {
+        return repository.findById(id).orElseThrow(() -&gt;
+                new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;도서를 찾을 수 없습니다.&quot;));
+    }
+
+    public Book create(String title) {
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.save(new Book(title));
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookService.java 복사</button><h4>BookController.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/books&quot;)
+public class BookController {
+    private final BookService service;
+
+    public BookController(BookService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List&lt;Book&gt; findAll() {
+        return service.findAll();
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public Book findById(@PathVariable(&quot;id&quot;) int id) {
+        return service.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Book create(@RequestBody BookRequest request) {
+        return service.create(request.title());
+    }
+
+    public record BookRequest(String title) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></details>
+ <div class="card checkpoint"><h4>잠깐 멈춰 확인</h4><p>앱을 다시 켠 뒤 받은 번호로 조회하면 이전과 같은 제목이 보이나요?</p><details><summary>답 확인</summary><p>같은 DB 파일을 쓰면 서버를 다시 켠 뒤에도 저장한 책이 남습니다.</p></details></div>
+ </article>
+
+  <article class="guided-run" aria-label="단계별 따라 하기">
+    <h3>H2에 저장한 번호를 재시작 뒤 확인하기</h3>
+    <p>Gradle 설정부터 한꺼번에 바꾸지 않고, <strong>설정 적용 → 프로젝트 실행 → 등록 → 재시작 후 조회</strong> 순서로 진행합니다.</p>
+    <h4>IDE · 설정 두 파일 구분하기</h4><p>기존 <code>build.gradle</code>의 <code>dependencies</code> 중괄호 안에 의존성 두 줄을 추가합니다. H2 주소는 <code>src/main/resources/application.properties</code>에 넣고 Gradle을 동기화합니다.</p><p><strong>화면에서 확인</strong> 의존성은 Gradle 파일에, <code>spring.datasource.url</code>은 properties 파일에 들어 있습니다.</p><h4>IDE · 도서와 영화 파일을 모두 교체</h4><p>위 완성 코드로 도서와 영화의 Entity, Repository, Service, Controller를 같은 패키지의 기존 파일에 적용합니다. <code>CatalogApplication</code>을 실행합니다.</p><p><strong>화면에서 확인</strong> IDE에 <code>Started CatalogApplication</code>이 나오면 요청을 보낼 수 있습니다. 처음 만든 DB에서 도서 목록이 비어 있어도 됩니다.</p><h4>Swagger · 등록한 번호를 적고 다시 실행</h4><p><code>POST /books</code>에 아래 제목을 보냅니다. 응답의 <code>id</code>를 적어 단건을 조회합니다. 앱을 중지하고 같은 프로젝트 폴더에서 다시 실행합니다. <code>GET /books/{id}</code>에 같은 번호를 넣습니다.<pre><code>{&quot;title&quot;:&quot;H2 재시작 확인 도서&quot;}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">H2 등록 요청 복사</button></p><p><strong>화면에서 확인</strong> 재시작 전후에 같은 번호와 제목이 보입니다.</p>
+    <details><summary>다음 단계로 가기 전에</summary><p>재시작 뒤 책이 없다면 다시 등록하기 전에 DB 주소의 <code>jdbc:h2:file:</code> 부분과 앱의 실행 폴더가 같은지 확인하세요.</p></details>
+  </article>
+</section>
+<section id="independent" aria-labelledby="independent-title">
+<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화 예제로 같은 동작을 직접 실행합니다.</p></div>
+    <div id="completion" class="card completion">
+      <h3>필수 실습 · 완료 기준</h3>
+      <p>영화 한 편을 DB에 넣고, 앱을 다시 켰을 때 같은 번호로 찾으면 이 장을 완료합니다.</p>
+      <ul>
+      <li><label><input type="checkbox"> H2를 설정한 프로젝트에서 <code>CatalogApplication</code>을 실행했습니다.</label></li>
+      <li><label><input type="checkbox"> <code>POST /movies</code>로 영화 한 편을 등록해 <code>201</code>을 확인하고, 받은 번호와 제목을 적었습니다.</label></li>
+      <li><label><input type="checkbox"> 앱을 중지하고 같은 프로젝트에서 다시 실행했습니다. 새로 등록하는 대신 <code>GET /movies/{id}</code>로 같은 번호를 조회해 <code>200</code>과 같은 제목을 확인했습니다.</label></li>
+      </ul>
+    </div>
+<article><h3>필수 실습 · H2에서 영화 한 편 남기기</h3>
+ <ol><li>도서 예제와 함께 아래 영화용 파일 네 개를 이전과 같은 패키지에서 교체합니다. 이미 같이 해보기에서 바꿨으면 바로 실행 결과를 볼 수 있습니다.</li><li><code>POST /movies</code>에 <code>{"title":"H2 영화 실습"}</code>을 보내고 실제로 받은 번호를 적습니다. 새 DB에서는 예전 영화가 보이지 않아도 됩니다.</li><li>전체 목록과 단건 조회에서 새 영화를 확인합니다. 앱을 재시작하고 다시 같은 번호로 조회합니다.</li></ol>
+ <details><summary>전체 코드 펼치기 · 영화</summary><h4>Movie.java</h4><pre><code>package com.example.catalog;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
+public class Movie {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+    private String title;
+
+    protected Movie() {}
+
+    public Movie(String title) {
+        this.title = title;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void changeTitle(String title) {
+        this.title = title;
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">Movie.java 복사</button><h4>MovieRepository.java</h4><pre><code>package com.example.catalog;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface MovieRepository extends JpaRepository&lt;Movie, Integer&gt; {}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieRepository.java 복사</button><h4>MovieService.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class MovieService {
+    private final MovieRepository repository;
+
+    public MovieService(MovieRepository repository) {
+        this.repository = repository;
+    }
+
+    public List&lt;Movie&gt; findAll() {
+        return repository.findAll(Sort.by(&quot;id&quot;));
+    }
+
+    public Movie findById(int id) {
+        return repository.findById(id).orElseThrow(() -&gt;
+                new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;영화를 찾을 수 없습니다.&quot;));
+    }
+
+    public Movie create(String title) {
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.save(new Movie(title));
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieService.java 복사</button><h4>MovieController.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/movies&quot;)
+public class MovieController {
+    private final MovieService service;
+
+    public MovieController(MovieService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List&lt;Movie&gt; findAll() {
+        return service.findAll();
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public Movie findById(@PathVariable(&quot;id&quot;) int id) {
+        return service.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Movie create(@RequestBody MovieRequest request) {
+        return service.create(request.title());
+    }
+
+    public record MovieRequest(String title) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></details>
+ <details><summary>막히면 힌트</summary><p>시작할 때 컴파일 오류가 나면 도서·영화의 Entity, Repository, Service, Controller가 모두 7장 코드인지 확인하세요. 재시작 뒤 조회가 안 되면 같은 프로젝트 폴더에서 실행했는지와 JDBC 주소의 파일 이름을 비교하세요.</p></details>
+ </article>
+<article id="rounds"><h3>먼저 끝났다면 · 추가 실습</h3><p>필수 세 항목을 확인한 다음, 두 편을 등록하거나 재시작 뒤 두 번호를 거꾸로 조회해 봅니다.</p><div class="card"><h4>A · 새 번호 확인</h4><p>영화를 두 편 연달아 등록하고 반환 번호를 기록합니다.</p><details><summary>예상 결과 확인</summary><p>DB에서 번호가 생깁니다. 이전 번호에 1을 더한다고 가정하지 말고 실제 응답을 기록하세요.</p></details></div><div class="card"><h4>B · 재시작 뒤 두 편 확인</h4><p>서버를 재시작한 뒤 두 번호를 거꾸로 조회해 봅니다.</p><details><summary>예상 결과 확인</summary><p>두 제목이 각각 맞고 목록에도 남아 있습니다.</p></details></div><div class="card"><h4>C · 저장 전과 후</h4><p>내가 입력한 제목이 요청 본문에 어디 있는지, 응답에서 번호가 어디에 추가됐는지 비교합니다.</p><details><summary>예상 결과 확인</summary><p>요청은 title, 응답은 id와 title을 포함합니다.</p></details></div><div class="card"><h4>D · 어떤 저장소일까?</h4><p>짝에게 HashMap 전용 예제와 지금 H2 예제에서 서버 재시작 후 뭐가 남는지 말해 봅니다.</p><details><summary>예상 결과 확인</summary><p>기존 HashMap에 직접 추가한 값은 사라졌고, 이번 파일 모드 H2에 저장한 값은 남습니다.</p></details></div></article>
+</section>
+<footer><p class="muted">참고 문서 · <a href="https://docs.spring.io/spring-boot/reference/data/sql.html">Spring Boot의 H2·JPA 설정</a> · <a href="https://docs.spring.io/spring-data/jpa/reference/repositories/core-concepts.html">Spring Data 저장소 기본 동작</a></p></footer>
+</main>
+<script>
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const block = button.previousElementSibling;
+    const range = document.createRange();
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+      const label = button.textContent;
+      button.textContent = "복사됨";
+      setTimeout(() => { button.textContent = label; }, 1200);
+    } catch {
+      const selection = window.getSelection();
+      if (!selection) return;
+      range.selectNodeContents(block);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  });
+});
+
+</script>
+</body>
+</html>

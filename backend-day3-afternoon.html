@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>백엔드 기초 A · 6장 · 입력 확인은 Service에 맡기기</title>
+<style>
+:root{color-scheme:light;--ink:#142825;--muted:#4c605a;--line:#cdd8d0;--paper:#f5f3ed;--green:#185a46;--mint:#cdeede;--white:#fffcf6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-wrap:anywhere}
+main,.wrap{max-width:1060px;margin:auto;padding-inline:clamp(18px,5vw,52px)}
+header{background:var(--ink);color:#fff;padding:54px 0 40px;border-bottom:5px solid #92dabb}
+h1,h2,h3,p{margin-top:0} h1{font-size:clamp(36px,7vw,72px);line-height:1.12;letter-spacing:-.06em;margin-bottom:18px}
+h2{line-height:1.28;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em;margin-bottom:12px}
+h3{font-size:20px;line-height:1.45;margin-bottom:7px}
+.header-meta{color:#a7e6cc;font-weight:700;margin-bottom:12px}
+.intro{color:#e4eee8;max-width:650px;margin-bottom:24px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:#fff;border:1px solid #749687;border-radius:7px;padding:5px 11px;text-decoration:none}
+nav a:hover,nav a:focus-visible{background:#2c5245}
+.day-nav{margin-bottom:14px}
+.day-nav a{font-weight:700;padding:7px 15px}
+.day-nav a[aria-current="page"]{background:#cdeede;border-color:#cdeede;color:#142825}
+main{padding-block:32px 64px}
+section{margin:30px 0;scroll-margin-top:20px}
+.practice-heading{padding:20px clamp(16px,4vw,30px);border-radius:12px;background:#d9eee3;border-left:6px solid #185a46;margin:0 0 24px}
+.practice-heading h2{font-size:clamp(34px,6vw,58px);margin:0 0 5px}
+.practice-heading p{margin:0}
+.independent-heading{background:#e5e9fa;border-left-color:#424b8a}
+article+article{border-top:1px solid var(--line);margin-top:32px;padding-top:25px}
+article>h3{font-size:clamp(23px,4vw,31px)}
+.checkpoint{background:#e6efe8;border-left:4px solid var(--green)}
+.checkpoint p:last-child,.checkpoint ul:last-child{margin-bottom:0}
+.role{color:var(--green);font-weight:750;margin-bottom:4px}
+.lead,.muted{color:var(--muted)}
+.card,details{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
+summary{cursor:pointer;font-weight:750}
+summary + *{margin-top:12px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.flow div{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#e7efe8}
+.flow strong{display:block}
+ol,ul{padding-inline-start:25px}
+li+li{margin-top:5px}
+a{color:#135341}
+code,pre,textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-size:.92em} p code,li code,td code{background:#e9eee8;color:var(--ink);padding:1px 4px;border-radius:4px}
+pre{background:#172b25;color:#edf8f1;padding:13px 15px;border-radius:8px;line-height:1.5;overflow:auto;font-size:.9rem;margin:9px 0 13px;overflow-wrap:normal}
+pre code{font-size:inherit}
+button,input,textarea{font:inherit}
+button{color:#fff;background:var(--green);border:1px solid var(--green);border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{background:#0b4231}
+.secondary{color:#164b3b;background:var(--white)}
+.secondary:hover{background:var(--mint)}
+.lab{background:#e6f1e8;border-color:#a7c3b2}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lab-grid>*{min-width:0}
+textarea{width:100%;min-height:76px;padding:8px;border:1px solid #91a99b;border-radius:7px;background:white;font:14px/1.55 ui-monospace,monospace}
+.feedback{margin:12px 0 0}#book-title{display:block;width:100%;margin:7px 0 10px;padding:7px 9px;border:1px solid #91a99b;border-radius:7px}.output{min-height:110px;margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;background:var(--white)}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px}
+th{background:#e6efe8}
+aside{border-left:4px solid var(--green);background:#e6efe8;padding:10px 14px;margin-block:18px}
+footer{border-top:1px solid var(--line);padding-top:17px}
+:focus-visible{outline:3px solid #bb640d;outline-offset:3px}
+@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,details{padding-inline:13px}}
+@media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
+
+.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
+.completion h3{margin-bottom:6px}
+.completion p{margin-bottom:8px}
+.completion ul{list-style:none;margin:0;padding:0}
+.completion label{display:block;padding:5px 0;cursor:pointer}
+.completion input{margin:0 7px 0 0;accent-color:#424b8a}
+</style>
+</head>
+<body>
+
+
+<header><div class="wrap">
+    <p class="header-meta">백엔드 기초 A · 6장</p>
+    <h1>입력 확인은 Service에 맡기기</h1><p class="intro">Repository가 저장을 맡는 상태에서, 제목을 검사하는 일을 Service로 옮깁니다.</p>
+    <nav class="day-nav" aria-label="장 이동">
+      <a href="index.html">전체 목차</a>
+      <a href="backend-lessons-01-04.html" title="HashMap으로 만드는 첫 API">1장</a>
+      <a href="backend-lessons-05-08.html" title="번호로 한 건 찾는 API">2장</a>
+      <a href="backend-day2-morning.html" title="번호는 그대로 두고 제목 바꾸기">3장</a>
+      <a href="backend-day2-afternoon.html" title="번호로 삭제하고 다시 확인하기">4장</a>
+      <a href="backend-day3-morning.html" title="저장 코드를 한곳으로 옮기기">5장</a>
+      <a href="backend-day3-afternoon.html" aria-current="page" title="입력 확인은 Service에 맡기기">6장</a>
+      <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
+      <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
+      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
+      <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
+    </nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">반복 미션</a></nav>
+</div></header>
+<main>
+<section id="guided" aria-labelledby="guided-title">
+<div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 예제로 먼저 확인합니다.</p></div>
+<article><h3>제목이 빈 요청을 먼저 보내 보기</h3>
+ <p><code>POST /books</code>에 <code>{"title":""}</code>을 보내 <code>400</code>을 확인합니다. 지금은 Controller에서 빈 제목을 검사합니다. 이 장에서는 이 검사를 <strong>Service</strong>로 옮깁니다.</p>
+ <div class="flow"><div><strong>Controller</strong>요청 본문에서 제목을 읽습니다.</div><div><strong>Service</strong>제목이 비어 있는지 확인합니다.</div><div><strong>Repository</strong>제목을 받아 실제로 저장합니다.</div></div>
+ <ol><li>5장의 <code>BookRepository.java</code>는 그대로 두고 같은 패키지에 <code>BookService.java</code>를 추가합니다.</li><li>기존 <code>BookController.java</code>를 교체합니다. <code>create()</code>에 있는 <code>service.create(request.title())</code>를 찾아 제목이 어디로 넘어가는지 봅니다.</li><li>재시작하고 같은 빈 제목을 다시 보냅니다. 이전처럼 400인지 확인합니다. 이어 실제 제목을 보내고 201과 받은 번호를 확인합니다.</li></ol>
+ <details><summary>전체 코드 펼치기 · 도서</summary><h4>BookService.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class BookService {
+    private final BookRepository repository;
+
+    public BookService(BookRepository repository) {
+        this.repository = repository;
+    }
+
+    public List&lt;Book&gt; findAll() {
+        return repository.findAll();
+    }
+
+    public Book findById(int id) {
+        Book book = repository.findById(id);
+        if (book == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, &quot;도서를 찾을 수 없습니다.&quot;);
+        }
+        return book;
+    }
+
+    public Book create(String title) {
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.create(title);
+    }
+    
+    public Book update(int id, String title) {
+        findById(id);
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.save(new Book(id, title));
+    }
+
+    public void delete(int id) {
+        Book removed = repository.delete(id);
+        if (removed == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, &quot;도서를 찾을 수 없습니다.&quot;);
+        }
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookService.java 복사</button><h4>BookController.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/books&quot;)
+public class BookController {
+    private final BookService service;
+
+    public BookController(BookService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List&lt;Book&gt; findAll() {
+        return service.findAll();
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public Book findById(@PathVariable(&quot;id&quot;) int id) {
+        return service.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Book create(@RequestBody BookRequest request) {
+        return service.create(request.title());
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public Book update(@PathVariable(&quot;id&quot;) int id, @RequestBody BookRequest request) {
+        return service.update(id, request.title());
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable(&quot;id&quot;) int id) {
+        service.delete(id);
+    }
+
+    public record BookRequest(String title) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></details>
+ <div class="card checkpoint"><h4>잠깐 멈춰 확인</h4><p>빈 제목 요청은 세 파일 중 어디에서 멈추나요?</p><details><summary>답 확인</summary><p>Service에서 멈춥니다. Repository가 저장하는 줄까지 실행되지 않습니다.</p></details></div>
+ </article>
+
+  <article class="guided-run" aria-label="단계별 따라 하기">
+    <h3>빈 제목과 정상 제목을 번갈아 보내기</h3>
+    <p>Service는 저장 전에 <strong>입력 값이 규칙에 맞는지 확인하는 파일</strong>입니다. 빈 제목과 정상 제목을 번갈아 넣으면 어느 요청이 저장소까지 갔는지 볼 수 있습니다.</p>
+    <h4>먼저 현재 목록 기록</h4><p><code>GET /books</code>에서 권수를 적습니다. <code>BookService.java</code>를 추가하고 <code>BookController.java</code>를 교체한 뒤 재시작합니다. 5장에서 만든 <code>BookRepository.java</code>는 그대로 사용합니다.</p><p><strong>화면에서 확인</strong> 기본 목록이 보입니다. 이전 실행 중에 직접 넣었던 책은 메모리 저장이므로 다시 시작하면 사라집니다. 실제 비교에 사용할 권수는 재시작 뒤 다시 셉니다.</p><h4>실패 요청부터 실행</h4><p><code>POST /books</code>의 본문에 아래 값을 넣고 실행합니다. 곧바로 목록을 다시 확인합니다.<pre><code>{&quot;title&quot;:&quot;&quot;}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">빈 제목 요청 복사</button></p><p><strong>화면에서 확인</strong> 상태 코드는 <code>400</code>, 목록의 권수는 그대로입니다.</p><h4>정상 요청 실행</h4><p>같은 입력 칸의 제목을 <code>서비스 확인용 도서</code>로 바꿔 실행합니다. 받은 번호로 조회한 뒤 <code>BookService.create()</code>에서 <code>repository.create(title)</code>를 찾아봅니다.</p><p><strong>화면에서 확인</strong> <code>201</code>이 나와야 하고 새 번호로 조회하면 방금 넣은 제목이 보입니다.</p>
+    <details><summary>다음 단계로 가기 전에</summary><p>400이 나온 요청의 제목과 201이 나온 요청의 제목을 나란히 읽고, 어느 쪽이 Repository에 전달됐는지 말해 보세요.</p></details>
+  </article>
+</section>
+<section id="independent" aria-labelledby="independent-title">
+<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화 예제로 같은 동작을 직접 실행합니다.</p></div>
+    <div id="completion" class="card completion">
+      <h3>이 장의 완료 기준</h3>
+      <p>정상 제목은 저장되고 빈 제목은 저장되지 않는 것을 확인합니다.</p>
+      <ul>
+      <li><label><input type="checkbox"> <code>MovieController</code>가 <code>MovieService</code>를 부르고, 영화 제목을 검사하는 줄이 Service에 있는 것을 확인했습니다.</label></li>
+      <li><label><input type="checkbox"> 빈 제목으로 등록했을 때 <code>400</code>이 나오고 목록의 영화 수가 그대로임을 확인했습니다.</label></li>
+      <li><label><input type="checkbox"> 정상 제목으로 등록했을 때 <code>201</code>이 나오고 받은 번호로 그 영화를 찾았습니다.</label></li>
+      </ul>
+    </div>
+<article><h3>영화의 제목을 검사하는 곳 옮기기</h3>
+ <ol><li>5장의 <code>MovieRepository.java</code>를 확인합니다. <code>MovieService.java</code>를 새로 만들고 아래 코드를 사용합니다.</li><li><code>MovieController.java</code>를 교체한 뒤 <code>create</code>에서 Service를 부르는 한 줄을 찾습니다.</li><li>서버를 재시작합니다. <code>GET /movies</code>가 먼저 되는지 확인한 다음, 제목이 있는 요청과 빈 제목 요청을 각각 보냅니다.</li><li>성공한 영화의 번호로 단건 조회하고, 실패한 요청이 전체 개수를 늘렸는지도 확인합니다.</li></ol>
+ <details><summary>막히면 힌트</summary><p><code>MovieService</code>에 <code>@Service</code>가 붙었는지, Controller 생성자가 <code>MovieService</code>를 받는지 비교하세요.</p></details>
+ <details><summary>전체 코드 펼치기 · 영화</summary><h4>MovieService.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class MovieService {
+    private final MovieRepository repository;
+
+    public MovieService(MovieRepository repository) {
+        this.repository = repository;
+    }
+
+    public List&lt;Movie&gt; findAll() {
+        return repository.findAll();
+    }
+
+    public Movie findById(int id) {
+        Movie movie = repository.findById(id);
+        if (movie == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, &quot;영화를 찾을 수 없습니다.&quot;);
+        }
+        return movie;
+    }
+
+    public Movie create(String title) {
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.create(title);
+    }
+    
+    public Movie update(int id, String title) {
+        findById(id);
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.save(new Movie(id, title));
+    }
+
+    public void delete(int id) {
+        Movie removed = repository.delete(id);
+        if (removed == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, &quot;영화를 찾을 수 없습니다.&quot;);
+        }
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieService.java 복사</button><h4>MovieController.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/movies&quot;)
+public class MovieController {
+    private final MovieService service;
+
+    public MovieController(MovieService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List&lt;Movie&gt; findAll() {
+        return service.findAll();
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public Movie findById(@PathVariable(&quot;id&quot;) int id) {
+        return service.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Movie create(@RequestBody MovieRequest request) {
+        return service.create(request.title());
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public Movie update(@PathVariable(&quot;id&quot;) int id, @RequestBody MovieRequest request) {
+        return service.update(id, request.title());
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable(&quot;id&quot;) int id) {
+        service.delete(id);
+    }
+
+    public record MovieRequest(String title) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></details></article>
+<article id="rounds"><h3>반복 미션</h3><div class="card"><h4>A · 성공 요청 먼저</h4><p><code>POST /movies</code>에서 내가 고른 제목을 등록하고, 받은 번호로 찾아봅니다.</p><details><summary>예상 결과 확인</summary><p>201로 등록되고, 단건에서는 200과 제목이 나옵니다.</p></details></div><div class="card"><h4>B · 빈 값과 공백 입력</h4><p>본문을 <code>{&quot;title&quot;:&quot;&quot;}</code>과 <code>{&quot;title&quot;:&quot;   &quot;}</code>로 각각 바꿔 등록합니다. 앞뒤 목록 수를 셉니다.</p><details><summary>예상 결과 확인</summary><p>둘 다 400이고 목록 수가 같아야 합니다. Service의 title.isBlank()에서 걸립니다.</p></details></div><div class="card"><h4>C · 수정도 입력 검사</h4><p>기존 2번에 먼저 빈 제목, 다음으로 새 제목을 보냅니다. 요청 사이마다 2번을 조회합니다.</p><details><summary>예상 결과 확인</summary><p>빈 제목은 400이며 기존 제목이 남습니다. 새 제목 요청은 200이며 2번의 제목이 바뀝니다.</p></details></div><div class="card"><h4>D · 말로 이어보기</h4><p>짝이 주소나 제목을 하나 골라 주면 요청을 실행한 뒤 Controller→Service→Repository 순서로 해당 코드를 가리킵니다.</p><details><summary>예상 결과 확인</summary><p>성공 등록은 세 파일을 통과하고, 잘못된 등록은 Service에서 멈춥니다.</p></details></div></article>
+</section>
+
+</main>
+<script>
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const block = button.previousElementSibling;
+    const range = document.createRange();
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+      const label = button.textContent;
+      button.textContent = "복사됨";
+      setTimeout(() => { button.textContent = label; }, 1200);
+    } catch {
+      const selection = window.getSelection();
+      if (!selection) return;
+      range.selectNodeContents(block);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  });
+});
+
+</script>
+</body>
+</html>

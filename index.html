@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>백엔드 기초 A · 전체 목차</title>
+<style>
+:root{color-scheme:light;--ink:#142825;--muted:#435b51;--line:#cdd8d0;--paper:#f5f3ed;--white:#fffcf6;--green:#185a46}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+header{background:var(--ink);color:white;border-bottom:5px solid #92dabb;padding:38px 0 32px}
+.wrap,main{max-width:1220px;margin:auto;padding-inline:clamp(16px,5vw,54px)}
+h1,h2,p{margin-top:0}
+h1{font-size:clamp(35px,7vw,62px);line-height:1.13;margin-bottom:12px;letter-spacing:-.055em}
+header p{margin-bottom:0;max-width:65ch;color:#e4eee8}
+header .course{color:#a7e6cc;font-weight:700;margin-bottom:9px}
+main{padding-block:26px 46px}
+.columns,.chapter-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.8fr);gap:clamp(16px,3vw,32px);padding:15px 20px}
+.columns{background:#dcece2;color:#214a3a;font-weight:750;border:1px solid var(--line);border-radius:10px 10px 0 0}
+.chapters{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow:hidden}
+.chapter-row{background:var(--white)}
+.chapter-row:nth-child(even){background:#f8faf5}
+.chapter-row+.chapter-row{border-top:1px solid var(--line)}
+.chapter-row>div{min-width:0}
+.chapter-row h2{font-size:1.05rem;line-height:1.45;margin:0}
+.chapter-row p{margin:0}
+.chapter-row a{color:#135341;text-underline-offset:3px;display:inline-block}
+.chapter-row a:hover,.chapter-row a:focus-visible{color:#093326}
+.chapter-number{display:block;font-size:.88rem;font-weight:800;margin-bottom:3px}
+code{font:inherit;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;background:#e9eee8;color:var(--ink);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.task-label{font-size:.86rem;font-weight:800;color:var(--green);margin-bottom:4px!important}
+.extra{background:#e7eafa;border-left:3px solid #424b8a;border-radius:4px;padding:8px 11px;margin-top:10px}
+.extra .task-label{color:#343e7a}
+.mobile-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;color:var(--muted);font-size:.85rem;font-weight:750}
+:focus-visible{outline:3px solid #bb640d;outline-offset:4px}
+@media(max-width:730px){.columns{display:none}.chapters{border-top:1px solid var(--line);border-radius:10px}.chapter-row{grid-template-columns:1fr;gap:8px;padding:14px}.chapter-number{display:inline;margin-right:8px}.mobile-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}.chapter-row>div+div{margin-top:2px}}
+@media print{header{background:white;color:black;padding:0 0 12px}header p,header .course{color:black}.chapter-row{break-inside:avoid}main,.wrap{padding-inline:0}.chapter-row a{color:black}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="course">백엔드 기초 A</p>
+    <h1>전체 목차</h1>
+    <p>장 제목을 누르면 수업 자료가 열립니다. 완료 기준에서 이번 실습을 어디까지 하면 되는지 먼저 확인하세요.</p>
+  </div>
+</header>
+<main aria-label="장별 학습 내용과 완료 기준">
+  <div class="columns" aria-hidden="true"><span>수업 자료</span><span>배우는 내용</span><span>완료 기준</span></div>
+  <ol class="chapters" role="list">
+  <li class="chapter-row" id="chapter-1">
+    <h2><a href="backend-lessons-01-04.html"><span class="chapter-number">1장</span> HashMap으로 만드는 첫 API</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p><code>HashMap</code>의 키와 값, 스트림 정렬과 메서드 참조, 영화 목록 조회와 등록을 배웁니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p>기본 영화 두 편을 조회하고 새 영화를 등록한 뒤, 받은 번호와 제목을 목록에서 찾습니다.</p></div>
+  </li>
+  <li class="chapter-row" id="chapter-2">
+    <h2><a href="backend-lessons-05-08.html"><span class="chapter-number">2장</span> 번호로 한 건 찾는 API</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p>주소의 영화 번호를 <code>@PathVariable</code>로 받아 <code>HashMap.get()</code>으로 찾습니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p>기존 2번 영화 한 편을 조회하고, 새로 등록한 영화도 받은 번호로 다시 찾습니다.</p></div>
+  </li>
+  <li class="chapter-row" id="chapter-3">
+    <h2><a href="backend-day2-morning.html"><span class="chapter-number">3장</span> 번호는 그대로 두고 제목 바꾸기</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p><code>PUT</code>으로 같은 번호의 영화 제목을 바꿉니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p>수정 전후에 번호와 영화 수가 그대로이고, 선택한 제목만 달라졌는지 확인합니다.</p></div>
+  </li>
+  <li class="chapter-row" id="chapter-4">
+    <h2><a href="backend-day2-afternoon.html"><span class="chapter-number">4장</span> 번호로 삭제하고 다시 확인하기</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p><code>DELETE</code>와 <code>HashMap.remove()</code>로 영화 한 편을 지웁니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p>삭제 응답 <code>204</code>와 같은 번호의 재조회 <code>404</code>를 확인하고, 다른 영화가 남았는지 봅니다.</p></div>
+  </li>
+  <li class="chapter-row" id="chapter-5">
+    <h2><a href="backend-day3-morning.html"><span class="chapter-number">5장</span> 저장 코드를 한곳으로 옮기기</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p>Controller에 있던 <code>HashMap</code> 저장 코드를 Repository로 옮깁니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p>Controller가 Repository를 부르는 줄을 보여 주고, 기존 두 편 조회와 새 영화 등록이 되는지 확인합니다.</p></div>
+  </li>
+  <li class="chapter-row" id="chapter-6">
+    <h2><a href="backend-day3-afternoon.html"><span class="chapter-number">6장</span> 입력 확인은 Service에 맡기기</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p>Service에서 제목을 검사하고 정상이면 Repository에 저장을 맡깁니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p>빈 제목의 등록은 <code>400</code>이고 목록은 그대로입니다. 정상 제목은 <code>201</code>로 등록하고 받은 번호로 조회합니다.</p></div>
+  </li>
+  <li class="chapter-row" id="chapter-7">
+    <h2><a href="backend-day4-morning.html"><span class="chapter-number">7장</span> 다시 켜도 남는 저장소 만들기</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p>저장소를 H2로 바꾸고, 데이터를 파일에 저장합니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p class="task-label">필수 실습</p><p>영화 한 편을 등록해 번호와 제목을 적습니다. 앱을 껐다 켠 뒤 새로 등록하지 않고, <strong>같은 번호와 제목</strong>으로 조회합니다.</p><div class="extra"><p class="task-label">먼저 끝났다면 · 추가 실습</p><p>영화를 두 편 등록하고 앱을 재시작한 뒤, 받은 번호를 거꾸로 입력해 각각 조회합니다.</p></div></div>
+  </li>
+  <li class="chapter-row" id="chapter-8">
+    <h2><a href="backend-day5-morning.html"><span class="chapter-number">8장</span> DB에서 제목 바꾸고 한 편 지우기</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p>H2에 저장된 영화의 제목을 수정하고 다른 영화 한 편을 삭제합니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p>재시작 후 수정한 영화는 바뀐 제목으로 조회되고, 삭제한 영화 번호는 <code>404</code>입니다.</p></div>
+  </li>
+  <li class="chapter-row" id="chapter-9">
+    <h2><a href="backend-day5-afternoon.html"><span class="chapter-number">9장</span> 번호로 영화와 감독 연결하기</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p>영화 번호와 감독 번호를 구분해 영화 한 편에 감독 한 명을 연결합니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p class="task-label">필수 실습</p><p>각 번호를 연결 요청의 알맞은 칸에 넣고 <code>200</code>을 확인합니다. 영화 번호로 다시 조회해 <code>director.name</code>을 찾습니다.</p><div class="extra"><p class="task-label">먼저 끝났다면 · 추가 실습</p><p>같은 감독에 영화 두 편을 연결하거나, 그중 한 편의 감독만 바꾸거나, 없는 감독 번호로 연결해 봅니다.</p></div></div>
+  </li>
+  <li class="chapter-row" id="chapter-10">
+    <h2><a href="backend-day6-morning.html"><span class="chapter-number">10장</span> 내 API를 한 바퀴 점검하기</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p>등록·연결·수정·삭제를 한 바퀴 실행하고 예상 응답과 비교합니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p>제목을 바꿔도 감독 연결이 남는지 확인합니다. 영화 삭제 뒤에는 해당 영화가 <code>404</code>이고 감독은 목록에 남습니다.</p></div>
+  </li>
+  <li class="chapter-row" id="chapter-11">
+    <h2><a href="backend-day6-afternoon.html"><span class="chapter-number">11장</span> 짝과 API 시연하기</a></h2>
+    <div><p class="mobile-label">배우는 내용</p><p>짝과 역할을 바꿔 영화 API를 시연하고 요청과 응답을 설명합니다.</p></div>
+    <div><p class="mobile-label">완료 기준</p><p>두 번호를 어디서 받았는지, 응답에서 무엇이 바뀌었는지 설명합니다. 역할을 바꿔 새 입력으로 한 번 더 시연합니다.</p></div>
+  </li>
+  </ol>
+</main>
+</body>
+</html>

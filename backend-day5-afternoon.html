@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>백엔드 기초 A · 9장 · 번호로 영화와 감독 연결하기</title>
+<style>
+:root{color-scheme:light;--ink:#142825;--muted:#4c605a;--line:#cdd8d0;--paper:#f5f3ed;--green:#185a46;--mint:#cdeede;--white:#fffcf6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-wrap:anywhere}
+main,.wrap{max-width:1060px;margin:auto;padding-inline:clamp(18px,5vw,52px)}
+header{background:var(--ink);color:#fff;padding:54px 0 40px;border-bottom:5px solid #92dabb}
+h1,h2,h3,p{margin-top:0} h1{font-size:clamp(36px,7vw,72px);line-height:1.12;letter-spacing:-.06em;margin-bottom:18px}
+h2{line-height:1.28;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em;margin-bottom:12px}
+h3{font-size:20px;line-height:1.45;margin-bottom:7px}
+.header-meta{color:#a7e6cc;font-weight:700;margin-bottom:12px}
+.intro{color:#e4eee8;max-width:650px;margin-bottom:24px}
+nav,.actions{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:#fff;border:1px solid #749687;border-radius:7px;padding:5px 11px;text-decoration:none}
+nav a:hover,nav a:focus-visible{background:#2c5245}
+.day-nav{margin-bottom:14px}
+.day-nav a{font-weight:700;padding:7px 15px}
+.day-nav a[aria-current="page"]{background:#cdeede;border-color:#cdeede;color:#142825}
+main{padding-block:32px 64px}
+section{margin:30px 0;scroll-margin-top:20px}
+.practice-heading{padding:20px clamp(16px,4vw,30px);border-radius:12px;background:#d9eee3;border-left:6px solid #185a46;margin:0 0 24px}
+.practice-heading h2{font-size:clamp(34px,6vw,58px);margin:0 0 5px}
+.practice-heading p{margin:0}
+.independent-heading{background:#e5e9fa;border-left-color:#424b8a}
+article+article{border-top:1px solid var(--line);margin-top:32px;padding-top:25px}
+article>h3{font-size:clamp(23px,4vw,31px)}
+.checkpoint{background:#e6efe8;border-left:4px solid var(--green)}
+.checkpoint p:last-child,.checkpoint ul:last-child{margin-bottom:0}
+.role{color:var(--green);font-weight:750;margin-bottom:4px}
+.lead,.muted{color:var(--muted)}
+.card,details{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
+summary{cursor:pointer;font-weight:750}
+summary + *{margin-top:12px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.flow div{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#e7efe8}
+.flow strong{display:block}
+ol,ul{padding-inline-start:25px}
+li+li{margin-top:5px}
+a{color:#135341}
+code,pre,textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+code{font-size:.92em} p code,li code,td code{background:#e9eee8;color:var(--ink);padding:1px 4px;border-radius:4px}
+pre{background:#172b25;color:#edf8f1;padding:13px 15px;border-radius:8px;line-height:1.5;overflow:auto;font-size:.9rem;margin:9px 0 13px;overflow-wrap:normal}
+pre code{font-size:inherit}
+button,input,textarea{font:inherit}
+button{color:#fff;background:var(--green);border:1px solid var(--green);border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{background:#0b4231}
+.secondary{color:#164b3b;background:var(--white)}
+.secondary:hover{background:var(--mint)}
+.lab{background:#e6f1e8;border-color:#a7c3b2}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lab-grid>*{min-width:0}
+textarea{width:100%;min-height:76px;padding:8px;border:1px solid #91a99b;border-radius:7px;background:white;font:14px/1.55 ui-monospace,monospace}
+.feedback{margin:12px 0 0}#book-title{display:block;width:100%;margin:7px 0 10px;padding:7px 9px;border:1px solid #91a99b;border-radius:7px}.output{min-height:110px;margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;background:var(--white)}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px}
+th{background:#e6efe8}
+aside{border-left:4px solid var(--green);background:#e6efe8;padding:10px 14px;margin-block:18px}
+footer{border-top:1px solid var(--line);padding-top:17px}
+:focus-visible{outline:3px solid #bb640d;outline-offset:3px}
+@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,details{padding-inline:13px}}
+@media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
+
+.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
+.completion h3{margin-bottom:6px}
+.completion p{margin-bottom:8px}
+.completion ul{list-style:none;margin:0;padding:0}
+.completion label{display:block;padding:5px 0;cursor:pointer}
+.completion input{margin:0 7px 0 0;accent-color:#424b8a}
+</style>
+</head>
+<body>
+
+
+<header><div class="wrap">
+    <p class="header-meta">백엔드 기초 A · 9장</p>
+    <h1>번호로 영화와 감독 연결하기</h1><p class="intro">도서는 출판사, 영화는 감독을 한 곳에 등록하고, 저장된 번호로 데이터를 연결합니다.</p>
+    <nav class="day-nav" aria-label="장 이동">
+      <a href="index.html">전체 목차</a>
+      <a href="backend-lessons-01-04.html" title="HashMap으로 만드는 첫 API">1장</a>
+      <a href="backend-lessons-05-08.html" title="번호로 한 건 찾는 API">2장</a>
+      <a href="backend-day2-morning.html" title="번호는 그대로 두고 제목 바꾸기">3장</a>
+      <a href="backend-day2-afternoon.html" title="번호로 삭제하고 다시 확인하기">4장</a>
+      <a href="backend-day3-morning.html" title="저장 코드를 한곳으로 옮기기">5장</a>
+      <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
+      <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
+      <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
+      <a href="backend-day5-afternoon.html" aria-current="page" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
+      <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
+    </nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">추가 실습</a></nav>
+</div></header>
+<main>
+<section id="guided" aria-labelledby="guided-title">
+<div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 예제로 먼저 확인합니다.</p></div>
+<article><h3>책 번호와 출판사 번호는 쓰임이 달라요</h3>
+ <p>출판사 한 곳에 여러 권의 책을 연결할 수 있습니다. 먼저 책 한 권에서 출판사 한 곳으로 이어지는 <strong>한 방향 연결</strong>만 다룹니다.</p>
+ <div class="flow"><div><strong>출판사 등록</strong><code>POST /publishers</code>에서 이름을 보내고 번호를 받습니다.</div><div><strong>도서 번호 준비</strong>기존 책을 조회하거나 새 책을 등록합니다.</div><div><strong>두 번호 연결</strong><code>PUT /books/{id}/publisher/{publisherId}</code>로 연결합니다.</div></div>
+ <ol><li>아래 코드의 <code>Publisher.java</code>, <code>PublisherRepository.java</code>, <code>PublisherController.java</code>를 새로 만들고, <code>Book.java</code>, <code>BookService.java</code>, <code>BookController.java</code>는 교체합니다. 기존 <code>BookRepository.java</code>는 유지합니다.</li><li><code>Book.java</code>에서 <code>@ManyToOne</code>이 붙은 <code>publisher</code>를 확인합니다. 한 Book은 한 Publisher를 가리킬 수 있고, 여러 Book이 같은 Publisher를 가리킬 수 있습니다.</li><li>재시작한 뒤 <code>POST /publishers</code>에 <code>{"name":"한빛출판"}</code>을 보내 실제 번호를 적습니다. 새 책 한 권도 등록하거나 기존 책 번호를 적습니다.</li><li><code>PUT /books/{id}/publisher/{publisherId}</code>에 앞의 두 번호를 넣습니다. 제목 입력칸은 필요 없습니다. 응답과 단건 조회에서 <code>publisher</code>의 번호와 이름을 확인합니다.</li></ol>
+ <details><summary>전체 코드 펼치기 · 도서</summary><h4>Publisher.java</h4><pre><code>package com.example.catalog;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
+public class Publisher {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+    private String name;
+
+    protected Publisher() {}
+
+    public Publisher(String name) {
+        this.name = name;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">Publisher.java 복사</button><h4>PublisherRepository.java</h4><pre><code>package com.example.catalog;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PublisherRepository extends JpaRepository&lt;Publisher, Integer&gt; {}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">PublisherRepository.java 복사</button><h4>PublisherController.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping(&quot;/publishers&quot;)
+public class PublisherController {
+    private final PublisherRepository repository;
+
+    public PublisherController(PublisherRepository repository) {
+        this.repository = repository;
+    }
+
+    @GetMapping
+    public List&lt;Publisher&gt; findAll() {
+        return repository.findAll(Sort.by(&quot;id&quot;));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Publisher create(@RequestBody NameRequest request) {
+        if (request.name() == null || request.name().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;이름을 입력하세요.&quot;);
+        }
+        return repository.save(new Publisher(request.name()));
+    }
+
+    public record NameRequest(String name) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">PublisherController.java 복사</button><h4>Book.java</h4><pre><code>package com.example.catalog;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
+@Entity
+public class Book {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+    private String title;
+
+    @ManyToOne
+    @JoinColumn(name = &quot;publisher_id&quot;)
+    private Publisher publisher;
+
+    protected Book() {}
+
+    public Book(String title) {
+        this.title = title;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void changeTitle(String title) {
+        this.title = title;
+    }
+
+    public Publisher getPublisher() {
+        return publisher;
+    }
+
+    public void assignPublisher(Publisher publisher) {
+        this.publisher = publisher;
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">Book.java 복사</button><h4>BookService.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class BookService {
+    private final BookRepository repository;
+    private final PublisherRepository publisherRepository;
+
+    public BookService(BookRepository repository, PublisherRepository publisherRepository) {
+        this.repository = repository;
+        this.publisherRepository = publisherRepository;
+    }
+
+    public List&lt;Book&gt; findAll() {
+        return repository.findAll(Sort.by(&quot;id&quot;));
+    }
+
+    public Book findById(int id) {
+        return repository.findById(id).orElseThrow(() -&gt;
+                new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;도서를 찾을 수 없습니다.&quot;));
+    }
+
+    public Book create(String title) {
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.save(new Book(title));
+    }
+    
+    public Book update(int id, String title) {
+        Book book = findById(id);
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        book.changeTitle(title);
+        return repository.save(book);
+    }
+
+    public void delete(int id) {
+        repository.delete(findById(id));
+    }
+
+    public Book connectPublisher(int id, int publisherId) {
+        Book book = findById(id);
+        Publisher publisher = publisherRepository.findById(publisherId).orElseThrow(() -&gt;
+                new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;출판사 정보를 찾을 수 없습니다.&quot;));
+        book.assignPublisher(publisher);
+        return repository.save(book);
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookService.java 복사</button><h4>BookController.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/books&quot;)
+public class BookController {
+    private final BookService service;
+
+    public BookController(BookService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List&lt;Book&gt; findAll() {
+        return service.findAll();
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public Book findById(@PathVariable(&quot;id&quot;) int id) {
+        return service.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Book create(@RequestBody BookRequest request) {
+        return service.create(request.title());
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public Book update(@PathVariable(&quot;id&quot;) int id, @RequestBody BookRequest request) {
+        return service.update(id, request.title());
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable(&quot;id&quot;) int id) {
+        service.delete(id);
+    }
+
+    @PutMapping(&quot;/{id}/publisher/{publisherId}&quot;)
+    public Book connectPublisher(@PathVariable(&quot;id&quot;) int id,
+                                  @PathVariable(&quot;publisherId&quot;) int publisherId) {
+        return service.connectPublisher(id, publisherId);
+    }
+
+    public record BookRequest(String title) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></details>
+ <div class="card checkpoint"><h4>잠깐 멈춰 확인</h4><p>책 두 권에 같은 출판사 번호를 연결하면 출판사 데이터가 두 번 만들어질까요?</p><details><summary>답 확인</summary><p>등록한 출판사 한 곳을 두 책이 가리킵니다. 연결은 새 출판사 등록이 아닙니다.</p></details></div>
+ </article>
+
+  <article class="guided-run" aria-label="단계별 따라 하기">
+    <h3>두 등록 화면의 번호로 도서와 출판사 연결하기</h3>
+    <p>출판사를 먼저 만든 뒤 책을 만들고 연결합니다. 도서와 출판사는 번호를 따로 받으므로 메모를 두 줄로 나눕니다.</p>
+    <h4>파일을 넣고 새 요청 확인</h4><p>출판사 파일 세 개를 만들고 도서 Entity·Service·Controller를 교체합니다. 앱을 다시 켜서 <code>POST /publishers</code>와 <code>PUT /books/{id}/publisher/{publisherId}</code> 항목이 보이는지 확인합니다.</p><p><strong>화면에서 확인</strong> 두 항목이 보이면 출판사를 등록하고 책에 연결할 수 있습니다.</p><h4>출판사 번호와 책 번호를 각각 받기</h4><p><code>POST /publishers</code>에는 <code>{"name":"방과후 출판사"}</code>, <code>POST /books</code>에는 <code>{"title":"연결 연습 도서"}</code>를 보냅니다. 각각 <strong>Try it out → Execute</strong>를 눌러 응답의 번호를 적습니다.</p><p><strong>화면에서 확인</strong> 두 요청 모두 <code>201</code>입니다. 출판사 번호와 도서 번호를 별도로 기록합니다.</p><h4>두 칸을 확인하고 연결</h4><p>PUT 화면의 <code>id</code>에는 도서 번호, <code>publisherId</code>에는 출판사 번호를 넣고 실행합니다. 이어 <code>GET /books/{id}</code>로 도서 번호를 다시 조회합니다.</p><p><strong>화면에서 확인</strong> PUT과 GET 모두 <code>200</code>입니다. 본문의 <code>publisher.name</code>이 <code>방과후 출판사</code>입니다.</p>
+    <details><summary>다음 단계로 가기 전에</summary><p>아직 연결하지 않은 책은 <code>publisher</code>가 <code>null</code>일 수 있습니다. 책을 등록한 것과 책에 출판사를 연결한 것은 서로 다른 요청입니다.</p></details>
+  </article>
+</section>
+<section id="independent" aria-labelledby="independent-title">
+<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화 예제로 같은 동작을 직접 실행합니다.</p></div>
+    <div id="completion" class="card completion">
+      <h3>필수 실습 · 완료 기준</h3>
+      <p>영화 한 편에 감독 한 명을 연결하고, 다시 조회해서 감독 이름을 찾으면 이 장을 완료합니다.</p>
+      <ul>
+      <li><label><input type="checkbox"> <code>POST /directors</code>로 감독 한 명을 등록하고 <code>GET /movies</code>에서 연결할 영화 한 편을 골랐습니다. 두 번호를 용도별로 따로 적었습니다.</label></li>
+      <li><label><input type="checkbox"> <code>PUT /movies/{id}/director/{directorId}</code>에 앞쪽은 영화 번호, 뒤쪽은 감독 번호를 넣어 <code>200</code>을 확인했습니다.</label></li>
+      <li><label><input type="checkbox"> <code>GET /movies/{id}</code>에 영화 번호만 넣어 다시 조회하고, 응답의 <code>director.name</code>에서 연결한 감독 이름을 찾았습니다.</label></li>
+      </ul>
+    </div>
+<article><h3>필수 실습 · 영화 한 편에 감독 연결하기</h3>
+ <ol><li>감독 파일 세 개를 새로 추가하고, 영화 Entity·Service·Controller 세 파일을 교체합니다. 이미 만든 <code>MovieRepository.java</code>는 유지합니다.</li><li>서버를 재시작합니다. <code>POST /directors</code>에 <code>{"name":"연습 감독"}</code>을 보내 번호를 적습니다.</li><li><code>GET /movies</code>에서 연결할 영화 번호를 고릅니다. 없다면 제목만 넣어 한 편 등록합니다.</li><li><code>PUT /movies/{id}/director/{directorId}</code>에서 앞에는 영화 번호, 뒤에는 감독 번호를 넣습니다. 다시 영화 단건을 조회해 <code>director.name</code>을 확인합니다.</li></ol>
+ <details><summary>막히면 힌트</summary><p><code>id</code>와 <code>directorId</code>는 숫자가 우연히 같을 수 있어도 서로 다른 목록의 번호입니다. <code>GET /movies</code>와 <code>GET /directors</code>를 각각 열어 비교하세요. 아직 연결하지 않은 기존 영화는 <code>director</code>가 <code>null</code>일 수 있습니다.</p></details>
+ <details><summary>전체 코드 펼치기 · 영화</summary><h4>Director.java</h4><pre><code>package com.example.catalog;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
+public class Director {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+    private String name;
+
+    protected Director() {}
+
+    public Director(String name) {
+        this.name = name;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">Director.java 복사</button><h4>DirectorRepository.java</h4><pre><code>package com.example.catalog;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface DirectorRepository extends JpaRepository&lt;Director, Integer&gt; {}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">DirectorRepository.java 복사</button><h4>DirectorController.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping(&quot;/directors&quot;)
+public class DirectorController {
+    private final DirectorRepository repository;
+
+    public DirectorController(DirectorRepository repository) {
+        this.repository = repository;
+    }
+
+    @GetMapping
+    public List&lt;Director&gt; findAll() {
+        return repository.findAll(Sort.by(&quot;id&quot;));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Director create(@RequestBody NameRequest request) {
+        if (request.name() == null || request.name().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;이름을 입력하세요.&quot;);
+        }
+        return repository.save(new Director(request.name()));
+    }
+
+    public record NameRequest(String name) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">DirectorController.java 복사</button><h4>Movie.java</h4><pre><code>package com.example.catalog;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
+@Entity
+public class Movie {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+    private String title;
+
+    @ManyToOne
+    @JoinColumn(name = &quot;director_id&quot;)
+    private Director director;
+
+    protected Movie() {}
+
+    public Movie(String title) {
+        this.title = title;
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void changeTitle(String title) {
+        this.title = title;
+    }
+
+    public Director getDirector() {
+        return director;
+    }
+
+    public void assignDirector(Director director) {
+        this.director = director;
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">Movie.java 복사</button><h4>MovieService.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class MovieService {
+    private final MovieRepository repository;
+    private final DirectorRepository directorRepository;
+
+    public MovieService(MovieRepository repository, DirectorRepository directorRepository) {
+        this.repository = repository;
+        this.directorRepository = directorRepository;
+    }
+
+    public List&lt;Movie&gt; findAll() {
+        return repository.findAll(Sort.by(&quot;id&quot;));
+    }
+
+    public Movie findById(int id) {
+        return repository.findById(id).orElseThrow(() -&gt;
+                new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;영화를 찾을 수 없습니다.&quot;));
+    }
+
+    public Movie create(String title) {
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        return repository.save(new Movie(title));
+    }
+    
+    public Movie update(int id, String title) {
+        Movie movie = findById(id);
+        if (title == null || title.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, &quot;제목을 입력하세요.&quot;);
+        }
+        movie.changeTitle(title);
+        return repository.save(movie);
+    }
+
+    public void delete(int id) {
+        repository.delete(findById(id));
+    }
+
+    public Movie connectDirector(int id, int directorId) {
+        Movie movie = findById(id);
+        Director director = directorRepository.findById(directorId).orElseThrow(() -&gt;
+                new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;감독 정보를 찾을 수 없습니다.&quot;));
+        movie.assignDirector(director);
+        return repository.save(movie);
+    }
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieService.java 복사</button><h4>MovieController.java</h4><pre><code>package com.example.catalog;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/movies&quot;)
+public class MovieController {
+    private final MovieService service;
+
+    public MovieController(MovieService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List&lt;Movie&gt; findAll() {
+        return service.findAll();
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public Movie findById(@PathVariable(&quot;id&quot;) int id) {
+        return service.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Movie create(@RequestBody MovieRequest request) {
+        return service.create(request.title());
+    }
+
+    @PutMapping(&quot;/{id}&quot;)
+    public Movie update(@PathVariable(&quot;id&quot;) int id, @RequestBody MovieRequest request) {
+        return service.update(id, request.title());
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable(&quot;id&quot;) int id) {
+        service.delete(id);
+    }
+
+    @PutMapping(&quot;/{id}/director/{directorId}&quot;)
+    public Movie connectDirector(@PathVariable(&quot;id&quot;) int id,
+                                  @PathVariable(&quot;directorId&quot;) int directorId) {
+        return service.connectDirector(id, directorId);
+    }
+
+    public record MovieRequest(String title) {}
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></details>
+ </article>
+<article id="rounds"><h3>먼저 끝났다면 · 추가 실습</h3><p>필수 세 항목을 확인한 다음, 같은 감독에 영화 두 편 연결하기, 감독 바꾸기, 없는 번호로 요청하기를 해봅니다.</p><div class="card"><h4>A · 한 감독, 영화 두 편</h4><p>영화 두 편에 같은 감독 번호를 넣어 연결한 뒤 두 편을 각각 조회합니다.</p><details><summary>예상 결과 확인</summary><p>영화 번호는 서로 다르고 감독 번호와 이름은 같습니다.</p></details></div><div class="card"><h4>B · 감독 바꾸기</h4><p>다른 감독 한 명을 등록하고 두 영화 중 한 편에만 새 감독 번호를 연결합니다.</p><details><summary>예상 결과 확인</summary><p>선택한 영화의 감독만 바뀌고 영화 제목과 번호는 유지됩니다.</p></details></div><div class="card"><h4>C · 연결한 뒤 제목 바꾸기</h4><p>감독이 있는 영화의 제목을 수정한 다음 단건을 조회합니다.</p><details><summary>예상 결과 확인</summary><p>제목만 바뀌고 기존 감독이 남습니다.</p></details></div><div class="card"><h4>D · 없는 감독 번호</h4><p>영화 하나를 골라 감독 목록에 없는 번호로 연결을 시도하고 영화를 다시 조회합니다.</p><details><summary>예상 결과 확인</summary><p>404가 나오고 이전 연결 상태는 그대로입니다.</p></details></div></article>
+</section>
+<footer><p class="muted">참고 문서 · <a href="https://docs.spring.io/spring-boot/reference/data/sql.html">Spring Boot의 H2·JPA 설정</a> · <a href="https://docs.spring.io/spring-data/jpa/reference/repositories/core-concepts.html">Spring Data 저장소 기본 동작</a></p></footer>
+</main>
+<script>
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const block = button.previousElementSibling;
+    const range = document.createRange();
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+      const label = button.textContent;
+      button.textContent = "복사됨";
+      setTimeout(() => { button.textContent = label; }, 1200);
+    } catch {
+      const selection = window.getSelection();
+      if (!selection) return;
+      range.selectNodeContents(block);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  });
+});
+
+</script>
+</body>
+</html>
