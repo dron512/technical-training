@@ -63,17 +63,10 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 @media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
-.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
-.completion h3{margin-bottom:6px}
-.completion p{margin-bottom:8px}
-.completion ul{list-style:none;margin:0;padding:0}
-.completion label{display:block;padding:5px 0;cursor:pointer}
-.completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
-<link rel="stylesheet" href="backend-lesson-pages.css">
-<script src="backend-lesson-pages.js" defer></script>
+<link rel="stylesheet" href="backend-lesson-pages.css?v=chapter-audio">
 </head>
-<body>
+<body class="lesson-chapter">
 
 
 <header><div class="wrap">
@@ -89,13 +82,18 @@ footer{border-top:1px solid var(--line);padding-top:17px}
       <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
       <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
       <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
-      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day5-afternoon.html" title="영화 한 편에 리뷰 여러 개 달기">9장</a>
       <a href="backend-day6-morning.html" aria-current="page" title="내 API를 한 바퀴 점검하기">10장</a>
       <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
     </nav>
-    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">반복 미션</a></nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#rounds">반복 미션</a></nav>
 </div></header>
 <main>
+  <section id="chapter-audio" class="chapter-audio" aria-labelledby="chapter-audio-title">
+    <h2 id="chapter-audio-title">10장 음성 안내</h2>
+    <audio controls preload="none" src="backend-chapter-10.mp3" aria-labelledby="chapter-audio-title"></audio>
+    <a href="backend-chapter-10.mp3" download>MP3 다운로드</a>
+  </section>
 <section id="guided" aria-labelledby="guided-title">
 <div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 예제로 먼저 확인합니다.</p></div>
 <article><h3>요청 세 개로 맞게 동작하는지 확인하기</h3>
@@ -122,37 +120,49 @@ GET /books/{id}      → 404</code></pre>
   </article>
 </section>
 <section id="independent" aria-labelledby="independent-title">
-<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화 예제로 같은 동작을 직접 실행합니다.</p></div>
-    <div id="completion" class="card completion">
-      <h3>이 장의 완료 기준</h3>
-      <p>점검표에 적은 예상과 내 화면의 실제 응답을 비교합니다.</p>
-      <ul>
-      <li><label><input type="checkbox"> 영화 등록과 감독 등록에서 받은 두 번호를 적었습니다. 감독을 연결한 뒤 단건 조회 응답에서 영화 제목과 감독 이름을 확인했습니다.</label></li>
-      <li><label><input type="checkbox"> 영화 제목을 수정해도 감독이 그대로 남는 것을 확인했습니다.</label></li>
-      <li><label><input type="checkbox"> 영화를 삭제해 <code>204</code>를 보고, 같은 영화 번호로 다시 조회해 <code>404</code>를 확인했습니다. 감독은 여전히 감독 목록에서 찾을 수 있습니다.</label></li>
-      </ul>
-    </div>
-<article><h3>영화 API 점검표 채우기</h3>
- <p>영화 번호와 감독 번호는 직접 받은 값을 사용합니다. 아래 표의 예상 코드를 먼저 읽고 실제 응답과 비교하세요. 실행한 번호와 나온 값을 메모합니다.</p>
- <table>
- <thead><tr><th scope="col">실행할 요청</th><th scope="col">예상 응답</th><th scope="col">본문에서 찾을 값</th></tr></thead>
- <tbody>
- <tr><td>영화 등록 · <code>POST /movies</code></td><td>201</td><td>새 영화 번호, 내가 입력한 제목</td></tr>
- <tr><td>감독 등록 · <code>POST /directors</code></td><td>201</td><td>새 감독 번호, 내가 입력한 이름</td></tr>
- <tr><td>감독 연결 · <code>PUT /movies/{id}/director/{directorId}</code></td><td>200</td><td>영화 번호와 감독 정보</td></tr>
- <tr><td>제목 수정 · <code>PUT /movies/{id}</code></td><td>200</td><td>바뀐 제목과 그대로인 감독</td></tr>
- <tr><td>영화 조회 · <code>GET /movies/{id}</code></td><td>200</td><td>같은 영화 번호, 제목, 감독 이름</td></tr>
- <tr><td>영화 삭제 · <code>DELETE /movies/{id}</code></td><td>204</td><td>응답 본문 없음</td></tr>
- <tr><td>삭제한 영화 조회 · <code>GET /movies/{id}</code></td><td>404</td><td>이미 삭제한 번호</td></tr>
- <tr><td>감독 목록 · <code>GET /directors</code></td><td>200</td><td>영화에 연결했던 감독은 여전히 존재</td></tr>
- </tbody>
- </table>
- <aside><strong>막혔을 때</strong> 조원에게 마지막 성공 요청, 실행한 주소, 응답 코드, 응답 본문을 보여 줍니다. 문제가 해결되면 같은 번호로 그 단계만 다시 실행합니다.</aside>
- </article>
- <article><h3>짝에게 보여 주기</h3>
- <ol><li>한 사람은 영화 제목과 감독 이름을 고르고, 다른 사람은 등록·연결·조회를 실행합니다.</li><li>보는 사람은 화면에서 받은 두 번호와 감독 이름이 맞는지 확인합니다.</li><li>역할을 바꿔 새 입력으로 다시 실행합니다. 마지막에는 등록과 조회에서 Controller, Service, Repository 중 어디를 지나가는지 코드로 가리킵니다.</li></ol>
- </article>
-<article id="rounds"><h3>반복 미션</h3><div class="card"><h4>A · 빈 제목과 다음 요청</h4><p>빈 제목으로 영화 등록을 보내고, 정상 제목으로 다시 보냅니다. 목록 전후를 비교합니다.</p><p><strong>실행 결과</strong> 빈 제목은 400이고 영화 수는 그대로입니다. 정상 제목은 201이며 한 편 늘어납니다.</p></div><div class="card"><h4>B · 없는 감독에서 복구</h4><p>감독이 없는 영화에 존재하지 않는 감독 번호로 연결을 시도한 뒤, 실제 감독 번호로 다시 연결합니다.</p><p><strong>실행 결과</strong> 먼저 404, 다시 200입니다. 성공 후 단건에서 감독 정보를 볼 수 있습니다.</p></div><div class="card"><h4>C · 영화만 삭제</h4><p>영화 한 편을 삭제하고 영화 단건과 감독 목록을 따로 조회합니다.</p><p><strong>실행 결과</strong> 영화는 404, 감독 목록에는 감독이 남습니다.</p></div><div class="card"><h4>D · 같은 시연 한 번 더</h4><p>짝이 방금 쓰지 않은 영화 제목을 골라 주면 기록하지 않은 상태에서 등록부터 다시 진행합니다. 이번에는 중간에 한 요청을 왜 하는지 직접 설명합니다.</p><p><strong>실행 결과</strong> 등록 응답에서 받은 번호를 다음 요청들에 같은 번호로 쓰면 됩니다.</p></div></article>
+  <div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>하나의 영화 번호로 리뷰 등록, 영화 제목 수정, 영화 삭제를 차례로 실행합니다. 단계마다 응답을 아래 점검표와 비교해 보세요.</p></div>
+  <article>
+    <h3>영화와 리뷰 API 점검표</h3>
+    <p>영화 등록 응답의 번호를 적고, 아래 주소의 <code>{id}</code>에 같은 번호를 넣습니다. 리뷰 응답의 <code>id</code>는 리뷰 번호입니다.</p>
+    <table>
+      <thead><tr><th scope="col">실행할 요청</th><th scope="col">응답</th><th scope="col">확인할 값</th></tr></thead>
+      <tbody>
+        <tr><td><code>POST /movies</code></td><td>201</td><td>연습 영화 번호</td></tr>
+        <tr><td><code>POST /movies/{id}/reviews</code> 두 번</td><td>201</td><td>서로 다른 리뷰 번호와 내용</td></tr>
+        <tr><td><code>GET /movies/{id}/reviews</code></td><td>200</td><td>리뷰 두 개</td></tr>
+        <tr><td><code>PUT /movies/{id}</code> → <code>GET /movies/{id}</code></td><td>200</td><td>같은 번호, 바뀐 제목</td></tr>
+        <tr><td><code>GET /movies/{id}/reviews</code></td><td>200</td><td>수정 전에 확인한 리뷰 두 개</td></tr>
+        <tr><td><code>DELETE /movies/{id}</code></td><td>204</td><td>연습 영화 삭제 완료</td></tr>
+        <tr><td><code>GET /movies/{id}</code>, <code>GET /movies/{id}/reviews</code></td><td>404</td><td>삭제한 영화 번호는 조회할 수 없음</td></tr>
+      </tbody>
+    </table>
+  </article>
+  <article>
+    <h3>점검에 사용할 요청 본문</h3>
+    <p class="example-placement"><strong>붙일 위치</strong> <b>Swagger UI</b> <span><code>POST /movies</code> → <strong>Try it out</strong> → <strong>Request body</strong>. </span></p>
+    <pre><code>{"title":"점검용 영화"}</code></pre>
+    <button class="secondary screen-only" type="button" data-copy="previous">요청 본문 복사</button>
+
+    <p class="example-placement"><strong>붙일 위치</strong> <b>Swagger UI</b> <span><code>POST /movies/{id}/reviews</code> → <strong>Try it out</strong> → <strong>Request body</strong>. 등록 응답에서 받은 영화 번호를 사용합니다.</span></p>
+    <pre><code>{"content":"점검용 첫 번째 리뷰"}</code></pre>
+    <button class="secondary screen-only" type="button" data-copy="previous">요청 본문 복사</button>
+
+    <p class="example-placement"><strong>붙일 위치</strong> <b>Swagger UI</b> <span><code>POST /movies/{id}/reviews</code> → <strong>Try it out</strong> → <strong>Request body</strong>. 첫 번째 리뷰와 같은 영화 번호를 사용합니다.</span></p>
+    <pre><code>{"content":"점검용 두 번째 리뷰"}</code></pre>
+    <button class="secondary screen-only" type="button" data-copy="previous">요청 본문 복사</button>
+
+    <p class="example-placement"><strong>붙일 위치</strong> <b>Swagger UI</b> <span><code>PUT /movies/{id}</code> → <strong>Try it out</strong> → <strong>Request body</strong>. 위 리뷰를 저장한 영화 번호를 사용합니다.</span></p>
+    <pre><code>{"title":"점검용 영화 개정판"}</code></pre>
+    <button class="secondary screen-only" type="button" data-copy="previous">요청 본문 복사</button>
+
+  </article>
+  <article id="rounds">
+    <h3>반복 미션</h3>
+    <div class="card"><h4>A · 빈 리뷰와 정상 리뷰</h4><p>리뷰 목록을 먼저 조회하고 빈 리뷰를 보냅니다. <code>400</code>이 나오면 정상 본문으로 다시 보내 <code>201</code>을 받고, 목록이 한 건만 늘었는지 확인합니다.</p></div>
+
+    <div class="card"><h4>B · 삭제한 번호와 남겨 둔 번호 비교</h4><p>영화 두 편에 리뷰를 한 건씩 등록한 뒤 연습 영화 한 편만 삭제합니다. 삭제한 영화의 리뷰 목록은 <code>404</code>이고, 남긴 영화의 목록은 <code>200</code>이며 리뷰 한 건이 보입니다.</p></div>
+
+  </article>
 </section>
 
 </main>

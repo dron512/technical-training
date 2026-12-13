@@ -63,17 +63,10 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 @media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
-.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
-.completion h3{margin-bottom:6px}
-.completion p{margin-bottom:8px}
-.completion ul{list-style:none;margin:0;padding:0}
-.completion label{display:block;padding:5px 0;cursor:pointer}
-.completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
-<link rel="stylesheet" href="backend-lesson-pages.css">
-<script src="backend-lesson-pages.js" defer></script>
+<link rel="stylesheet" href="backend-lesson-pages.css?v=chapter-audio">
 </head>
-<body>
+<body class="lesson-chapter">
 
 
 <header><div class="wrap">
@@ -89,13 +82,18 @@ footer{border-top:1px solid var(--line);padding-top:17px}
       <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
       <a href="backend-day4-morning.html" aria-current="page" title="다시 켜도 남는 저장소 만들기">7장</a>
       <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
-      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day5-afternoon.html" title="영화 한 편에 리뷰 여러 개 달기">9장</a>
       <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
       <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
     </nav>
-    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">추가 실습</a></nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#rounds">추가 실습</a></nav>
 </div></header>
 <main>
+  <section id="chapter-audio" class="chapter-audio" aria-labelledby="chapter-audio-title">
+    <h2 id="chapter-audio-title">7장 음성 안내</h2>
+    <audio controls preload="none" src="backend-chapter-07.mp3" aria-labelledby="chapter-audio-title"></audio>
+    <a href="backend-chapter-07.mp3" download>MP3 다운로드</a>
+  </section>
 <section id="guided" aria-labelledby="guided-title">
 <div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 예제로 먼저 확인합니다.</p></div>
 <article><h3>서버를 껐다 켰을 때 뭐가 남을까요?</h3>
@@ -237,16 +235,7 @@ public class BookController {
   </article>
 </section>
 <section id="independent" aria-labelledby="independent-title">
-<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화 예제로 같은 동작을 직접 실행합니다.</p></div>
-    <div id="completion" class="card completion">
-      <h3>필수 실습 · 완료 기준</h3>
-      <p>영화 한 편을 DB에 넣고, 앱을 다시 켰을 때 같은 번호로 찾으면 이 장을 완료합니다.</p>
-      <ul>
-      <li><label><input type="checkbox"> H2를 설정한 프로젝트에서 <code>CatalogApplication</code>을 실행했습니다.</label></li>
-      <li><label><input type="checkbox"> <code>POST /movies</code>로 영화 한 편을 등록해 <code>201</code>을 확인하고, 받은 번호와 제목을 적었습니다.</label></li>
-      <li><label><input type="checkbox"> 앱을 중지하고 같은 프로젝트에서 다시 실행했습니다. 새로 등록하는 대신 <code>GET /movies/{id}</code>로 같은 번호를 조회해 <code>200</code>과 같은 제목을 확인했습니다.</label></li>
-      </ul>
-    </div>
+<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화를 H2 파일에 한 편 저장합니다. 서버를 껐다 켜고, 등록 응답에서 받은 번호로 같은 영화를 다시 찾습니다.</p></div>
 <article><h3>필수 실습 · H2에서 영화 한 편 남기기</h3>
  <ol><li>도서 예제와 함께 아래 영화용 파일 네 개를 이전과 같은 패키지에서 교체합니다. 이미 같이 해보기에서 바꿨으면 바로 실행 결과를 볼 수 있습니다.</li><li><code>POST /movies</code>에 <code>{"title":"H2 영화 실습"}</code>을 보내고 실제로 받은 번호를 적습니다. 새 DB에서는 예전 영화가 보이지 않아도 됩니다.</li><li>전체 목록과 단건 조회에서 새 영화를 확인합니다. 앱을 재시작하고 다시 같은 번호로 조회합니다.</li></ol>
  <div class="lesson-note"><h4 class="lesson-note-title">전체 코드 · 영화</h4><h4>Movie.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>Movie.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 기존 내용을 전체 선택하고 첫 줄부터 이 코드로 바꿉니다.</span></p>

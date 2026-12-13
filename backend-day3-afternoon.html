@@ -63,17 +63,10 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 @media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
-.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
-.completion h3{margin-bottom:6px}
-.completion p{margin-bottom:8px}
-.completion ul{list-style:none;margin:0;padding:0}
-.completion label{display:block;padding:5px 0;cursor:pointer}
-.completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
-<link rel="stylesheet" href="backend-lesson-pages.css">
-<script src="backend-lesson-pages.js" defer></script>
+<link rel="stylesheet" href="backend-lesson-pages.css?v=chapter-audio">
 </head>
-<body>
+<body class="lesson-chapter">
 
 
 <header><div class="wrap">
@@ -89,13 +82,18 @@ footer{border-top:1px solid var(--line);padding-top:17px}
       <a href="backend-day3-afternoon.html" aria-current="page" title="입력 확인은 Service에 맡기기">6장</a>
       <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
       <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
-      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day5-afternoon.html" title="영화 한 편에 리뷰 여러 개 달기">9장</a>
       <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
       <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
     </nav>
-    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">반복 미션</a></nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#rounds">반복 미션</a></nav>
 </div></header>
 <main>
+  <section id="chapter-audio" class="chapter-audio" aria-labelledby="chapter-audio-title">
+    <h2 id="chapter-audio-title">6장 음성 안내</h2>
+    <audio controls preload="none" src="backend-chapter-06.mp3" aria-labelledby="chapter-audio-title"></audio>
+    <a href="backend-chapter-06.mp3" download>MP3 다운로드</a>
+  </section>
 <section id="guided" aria-labelledby="guided-title">
 <div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 예제로 먼저 확인합니다.</p></div>
 <article><h3>제목이 빈 요청을 먼저 보내 보기</h3>
@@ -224,16 +222,7 @@ return repository.create(title);</code></pre>
   </article>
 </section>
 <section id="independent" aria-labelledby="independent-title">
-<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화 예제로 같은 동작을 직접 실행합니다.</p></div>
-    <div id="completion" class="card completion">
-      <h3>이 장의 완료 기준</h3>
-      <p>정상 제목은 저장되고 빈 제목은 저장되지 않는 것을 확인합니다.</p>
-      <ul>
-      <li><label><input type="checkbox"> <code>MovieController</code>가 <code>MovieService</code>를 부르고, 영화 제목을 검사하는 줄이 Service에 있는 것을 확인했습니다.</label></li>
-      <li><label><input type="checkbox"> 빈 제목으로 등록했을 때 <code>400</code>이 나오고 목록의 영화 수가 그대로임을 확인했습니다.</label></li>
-      <li><label><input type="checkbox"> 정상 제목으로 등록했을 때 <code>201</code>이 나오고 받은 번호로 그 영화를 찾았습니다.</label></li>
-      </ul>
-    </div>
+<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p><code>MovieService.java</code>에서 제목을 검사합니다. 공백 제목과 정상 제목을 각각 보내 응답과 영화 목록을 비교해 보세요.</p></div>
 <article><h3>영화의 제목을 검사하는 곳 옮기기</h3>
  <ol><li>5장의 <code>MovieRepository.java</code>를 확인합니다. <code>MovieService.java</code>를 새로 만들고 아래 코드를 사용합니다.</li><li><code>MovieController.java</code>를 교체한 뒤 <code>create</code>에서 Service를 부르는 한 줄을 찾습니다.</li><li>서버를 재시작합니다. <code>GET /movies</code>가 먼저 되는지 확인한 다음, 제목이 있는 요청과 빈 제목 요청을 각각 보냅니다.</li><li>성공한 영화의 번호로 단건 조회하고, 실패한 요청이 전체 개수를 늘렸는지도 확인합니다.</li></ol>
  <div class="lesson-note"><h4 class="lesson-note-title">막히면 힌트</h4><p><code>MovieService</code>에 <code>@Service</code>가 붙었는지, Controller 생성자가 <code>MovieService</code>를 받는지 비교하세요.</p></div>

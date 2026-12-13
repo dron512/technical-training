@@ -63,17 +63,10 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 @media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
-.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
-.completion h3{margin-bottom:6px}
-.completion p{margin-bottom:8px}
-.completion ul{list-style:none;margin:0;padding:0}
-.completion label{display:block;padding:5px 0;cursor:pointer}
-.completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
-<link rel="stylesheet" href="backend-lesson-pages.css">
-<script src="backend-lesson-pages.js" defer></script>
+<link rel="stylesheet" href="backend-lesson-pages.css?v=chapter-audio">
 </head>
-<body>
+<body class="lesson-chapter">
 
 
 <header><div class="wrap">
@@ -89,13 +82,18 @@ footer{border-top:1px solid var(--line);padding-top:17px}
       <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
       <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
       <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
-      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day5-afternoon.html" title="영화 한 편에 리뷰 여러 개 달기">9장</a>
       <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
       <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
     </nav>
-    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">반복 미션</a></nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#rounds">반복 미션</a></nav>
 </div></header>
 <main>
+  <section id="chapter-audio" class="chapter-audio" aria-labelledby="chapter-audio-title">
+    <h2 id="chapter-audio-title">5장 음성 안내</h2>
+    <audio controls preload="none" src="backend-chapter-05.mp3" aria-labelledby="chapter-audio-title"></audio>
+    <a href="backend-chapter-05.mp3" download>MP3 다운로드</a>
+  </section>
 <section id="guided" aria-labelledby="guided-title">
 <div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 예제로 먼저 확인합니다.</p></div>
 <article><h3>앞에서 쓴 세 줄부터 찾기</h3>
@@ -228,16 +226,7 @@ public class BookController {
   </article>
 </section>
 <section id="independent" aria-labelledby="independent-title">
-<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화 예제로 같은 동작을 직접 실행합니다.</p></div>
-    <div id="completion" class="card completion">
-      <h3>이 장의 완료 기준</h3>
-      <p>저장 코드의 위치를 옮긴 뒤에도 기존 요청이 동작하면 됩니다.</p>
-      <ul>
-      <li><label><input type="checkbox"> <code>MovieRepository.java</code>에서 <code>HashMap</code>과 <code>movies.get(id)</code>를 찾았습니다.</label></li>
-      <li><label><input type="checkbox"> 바꾼 코드를 실행해 <code>GET /movies</code>로 기본 영화 두 편을 조회했습니다.</label></li>
-      <li><label><input type="checkbox"> 영화 한 편을 등록하고 받은 번호로 조회했습니다. Controller에서 Repository를 부르는 줄을 가리킬 수 있습니다.</label></li>
-      </ul>
-    </div>
+<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화를 저장하는 <code>HashMap</code>을 <code>MovieRepository.java</code>로 옮깁니다. 목록을 조회한 뒤 새 영화도 등록해 보세요.</p></div>
 <article><h3>영화 저장소를 따로 두기</h3>
  <ol><li>기존 <code>GET /movies/2</code>를 실행해 제목을 적습니다.</li><li>같은 패키지에 <code>MovieRepository.java</code>를 만듭니다. 예제를 사용하고, 기본 영화 두 편 중 내가 원하는 제목이 있다면 그 제목을 입력하세요.</li><li>기존 <code>MovieController.java</code>를 교체합니다. 같은 이름의 Controller를 추가로 만들 필요는 없습니다.</li><li>재시작하고 <code>GET /movies</code>에서 영화 두 편이 보이면 첫 성공입니다. 다음으로 <code>GET /movies/2</code>에서 선택한 제목을 찾으세요.</li></ol>
  <div class="lesson-note"><h4 class="lesson-note-title">막히면 힌트</h4><p>저장 코드는 Repository에만 둡니다. Controller에서 Repository를 받는 생성자와 Repository의 <code>@Repository</code> 표시를 확인하세요.</p></div>

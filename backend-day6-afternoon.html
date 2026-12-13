@@ -63,17 +63,10 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 @media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
-.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
-.completion h3{margin-bottom:6px}
-.completion p{margin-bottom:8px}
-.completion ul{list-style:none;margin:0;padding:0}
-.completion label{display:block;padding:5px 0;cursor:pointer}
-.completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
-<link rel="stylesheet" href="backend-lesson-pages.css">
-<script src="backend-lesson-pages.js" defer></script>
+<link rel="stylesheet" href="backend-lesson-pages.css?v=chapter-audio">
 </head>
-<body>
+<body class="lesson-chapter">
 
 
 <header><div class="wrap">
@@ -89,14 +82,19 @@ footer{border-top:1px solid var(--line);padding-top:17px}
       <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
       <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
       <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
-      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day5-afternoon.html" title="영화 한 편에 리뷰 여러 개 달기">9장</a>
       <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
       <a href="backend-day6-afternoon.html" aria-current="page" title="짝과 API 시연하기">11장</a>
     </nav>
-    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">반복 미션</a></nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#rounds">반복 미션</a></nav>
 </div></header>
 
 <main>
+  <section id="chapter-audio" class="chapter-audio" aria-labelledby="chapter-audio-title">
+    <h2 id="chapter-audio-title">11장 음성 안내</h2>
+    <audio controls preload="none" src="backend-chapter-11.mp3" aria-labelledby="chapter-audio-title"></audio>
+    <a href="backend-chapter-11.mp3" download>MP3 다운로드</a>
+  </section>
 <section id="guided" aria-labelledby="guided-title">
   <div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>출판사와 도서를 각각 등록하고, 응답에서 받은 두 번호로 연결합니다.</p></div>
   <article id="book-demo">
@@ -183,39 +181,34 @@ footer{border-top:1px solid var(--line);padding-top:17px}
   </article>
 </section>
 <section id="independent" aria-labelledby="independent-title">
-  <div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>내 영화 API를 짝에게 보여 주고, 역할을 바꿔 한 번 더 시연합니다.</p></div>
-    <div id="completion" class="card completion">
-      <h3>이 장의 완료 기준</h3>
-      <p>내가 보낸 요청과 돌아온 결과를 짝에게 보여 줍니다.</p>
-      <ul>
-      <li><label><input type="checkbox"> 영화 번호와 감독 번호를 각각 어느 응답에서 받았는지 설명했습니다.</label></li>
-      <li><label><input type="checkbox"> 연결과 제목 수정 후 영화를 다시 조회하며, 응답에서 바뀐 제목과 그대로인 감독 이름을 짚었습니다.</label></li>
-      <li><label><input type="checkbox"> 역할을 바꿔 새 제목과 감독 이름으로 등록·연결·조회를 한 번 더 시연했습니다.</label></li>
-      </ul>
-    </div>
+  <div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>짝과 차례를 바꿔 영화 한 편과 리뷰 두 개를 등록합니다. 리뷰를 등록할 때 쓴 영화 번호를 응답 화면에서 직접 짚어 보세요.</p></div>
   <article>
-    <h3>영화 한 편으로 발표 순서 연습하기</h3>
+    <h3>영화 한 편과 리뷰 두 개로 시연하기</h3>
     <ol>
-      <li>한 사람은 감독 이름과 영화 제목을 정하고, 다른 사람은 Swagger UI에서 둘을 등록합니다. 등록 응답에서 두 번호를 확인합니다.</li>
-      <li>영화에 감독을 연결하고 단건 조회로 이름을 확인합니다. 제목을 한 번 수정한 후 같은 번호와 감독이 유지되는지 보여 줍니다.</li>
-      <li>보는 사람은 아래 확인표를 사용합니다. 성공하면 역할을 바꾸고 새로운 영화와 감독으로 다시 실행합니다.</li>
+      <li>한 사람은 영화 제목과 리뷰 문장 두 개를 정합니다. 시연하는 사람은 <code>POST /movies</code>로 영화를 등록하고 응답의 영화 번호를 읽습니다.</li>
+      <li><code>POST /movies/{id}/reviews</code>에 같은 영화 번호를 두 번 씁니다. 매번 다른 리뷰 내용을 보내 리뷰 응답의 번호와 본문을 보여 줍니다.</li>
+      <li><code>GET /movies/{id}/reviews</code>을 실행하고 두 리뷰가 한 목록에 보이는 화면을 짚습니다.</li>
+      <li>역할을 바꾸고 새 영화와 리뷰로 같은 일을 반복합니다.</li>
     </ol>
-    <table>
-      <thead><tr><th scope="col">확인할 것</th><th scope="col">볼 화면</th></tr></thead>
-      <tbody>
-        <tr><td>영화 번호와 감독 번호를 구분했다.</td><td>두 등록 응답의 <code>id</code></td></tr>
-        <tr><td>감독 연결 뒤 영화 제목을 바꿔도 감독이 남았다.</td><td><code>GET /movies/{id}</code>의 <code>title</code>과 <code>director.name</code></td></tr>
-        <tr><td>실패한 요청이 있다면 이유를 설명했다.</td><td>실행한 주소, 응답 코드, 마지막으로 성공한 요청</td></tr>
-      </tbody>
-    </table>
-    <div class="lesson-note"><h4 class="lesson-note-title">말이 막히면 · 한 문장씩 시작하기</h4><p>“이 번호는 영화 등록 응답에서 받았습니다.” “이 주소의 뒤쪽 번호는 감독 번호입니다.” “제목은 바뀌었고 감독 이름은 그대로입니다.”</p></div>
+    <p><strong>시연 멘트</strong> “이 번호는 영화 등록 응답에서 받았습니다. 같은 번호로 리뷰를 두 번 등록했습니다. 목록을 조회하면 두 리뷰의 번호는 서로 다르고, 둘 다 이 영화에 속합니다.”</p>
+    <h4>등록 본문 예시</h4>
+    <p class="example-placement"><strong>붙일 위치</strong> <b>Swagger UI</b> <span><code>POST /movies</code> → <strong>Try it out</strong> → <strong>Request body</strong>. </span></p>
+    <pre><code>{"title":"발표용 영화"}</code></pre>
+    <button class="secondary screen-only" type="button" data-copy="previous">요청 본문 복사</button>
+
+    <p class="example-placement"><strong>붙일 위치</strong> <b>Swagger UI</b> <span><code>POST /movies/{id}/reviews</code> → <strong>Try it out</strong> → <strong>Request body</strong>. 주소의 <code>id</code>에 영화 번호를 넣습니다. 두 번째 리뷰는 문장을 바꿔 한 번 더 실행합니다.</span></p>
+    <pre><code>{"content":"첫 장면이 인상적이었어요"}</code></pre>
+    <button class="secondary screen-only" type="button" data-copy="previous">요청 본문 복사</button>
+
   </article>
   <article id="rounds">
-    <h3>반복 미션 · 입력을 바꿔 다시 시연하기</h3>
-    <div class="card"><h4>A · 같은 감독에 영화 두 편 연결</h4><p>한 감독에 제목이 다른 영화 두 편을 연결하고 각각 조회합니다.</p><p><strong>실행 결과</strong> 영화 번호와 제목은 서로 다르고 감독 번호와 이름은 같습니다.</p></div>
-    <div class="card"><h4>B · 다른 감독으로 변경</h4><p>영화 한 편만 새 감독에게 연결합니다. 두 영화를 다시 조회합니다.</p><p><strong>실행 결과</strong> 선택한 영화의 감독만 바뀌고 다른 영화는 이전 감독과 연결되어 있습니다.</p></div>
-    <div class="card"><h4>C · 영화 삭제 후 어디까지 사라졌나요?</h4><p>시연용 영화 한 편만 골라 삭제합니다. 지운 영화 번호와 남긴 영화 번호를 다시 조회하고 감독 목록도 확인합니다.</p><p><strong>실행 결과</strong> 지운 영화만 404입니다. 다른 영화와 감독은 남습니다.</p></div>
-    <div class="card checkpoint"><h4>D · 시연 끝내기</h4><p>처음 한 일, 중간에 확인한 응답, 마지막 결과를 한 문장씩 말합니다. 조를 바꿔 새 입력으로 한 번 더 해봐도 좋습니다.</p><div class="lesson-note"><h4 class="lesson-note-title">확인할 점</h4><p>주소를 읽고, 번호의 출처를 설명하고, 응답에서 확인한 값을 한 가지씩 말하면 됩니다.</p></div></div>
+    <h3>반복 미션 · 시연 한 번 더</h3>
+    <div class="card"><h4>A · 같은 영화에 리뷰 한 개 더 추가</h4><p>세 번째 내용을 등록한 뒤 <code>GET /movies/{id}/reviews</code>을 다시 실행합니다. 리뷰가 세 개이고 앞의 두 리뷰도 그대로입니다.</p></div>
+
+    <div class="card"><h4>B · 영화 제목 수정 뒤 리뷰 찾기</h4><p>제목을 바꾼 뒤 영화 번호와 리뷰 번호가 그대로인지 각각 조회해 확인합니다.</p></div>
+
+    <div class="card"><h4>C · 다른 영화로 역할 바꾸기</h4><p>한 사람은 새 영화를 등록하고 다른 사람은 받은 번호로 리뷰를 답니다. 두 영화의 리뷰 목록을 번갈아 보여 줍니다.</p></div>
+
   </article>
 </section>
 </main>

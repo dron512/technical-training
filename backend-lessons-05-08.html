@@ -63,17 +63,10 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 @media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
-.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
-.completion h3{margin-bottom:6px}
-.completion p{margin-bottom:8px}
-.completion ul{list-style:none;margin:0;padding:0}
-.completion label{display:block;padding:5px 0;cursor:pointer}
-.completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
-<link rel="stylesheet" href="backend-lesson-pages.css">
-<script src="backend-lesson-pages.js" defer></script>
+<link rel="stylesheet" href="backend-lesson-pages.css?v=chapter-audio">
 </head>
-<body>
+<body class="lesson-chapter">
 
 
 <header>
@@ -91,16 +84,21 @@ footer{border-top:1px solid var(--line);padding-top:17px}
       <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
       <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
       <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
-      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day5-afternoon.html" title="영화 한 편에 리뷰 여러 개 달기">9장</a>
       <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
       <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
     </nav>
     <nav aria-label="실습 구역 이동">
-      <a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#movie-rounds">반복 미션</a>
+      <a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#movie-rounds">반복 미션</a>
     </nav>
   </div>
 </header>
 <main>
+  <section id="chapter-audio" class="chapter-audio" aria-labelledby="chapter-audio-title">
+    <h2 id="chapter-audio-title">2장 음성 안내</h2>
+    <audio controls preload="none" src="backend-chapter-02.mp3" aria-labelledby="chapter-audio-title"></audio>
+    <a href="backend-chapter-02.mp3" download>MP3 다운로드</a>
+  </section>
 <section id="guided" aria-labelledby="guided-title">
   <div class="practice-heading">
     <h2 id="guided-title">같이 해보기</h2>
@@ -264,18 +262,8 @@ public Book findById(@PathVariable("id") int id) {
 
 <section id="independent" aria-labelledby="independent-title">
   <div class="practice-heading independent-heading">
-    <h2 id="independent-title">스스로 해보기</h2>
-    <p>영화 Controller에 메서드 하나를 추가합니다. 우선 기존 영화 한 편을 찾고, 그다음에 내가 등록한 영화를 찾아봅니다.</p>
+    <h2 id="independent-title">스스로 해보기</h2><p>영화 목록에서 번호를 고르고 <code>GET /movies/{id}</code>로 한 편을 찾습니다. 새로 등록한 영화도 받은 번호로 다시 찾아보세요.</p>
   </div>
-    <div id="completion" class="card completion">
-      <h3>이 장의 완료 기준</h3>
-      <p>등록할 때 받은 번호로 영화 한 편을 다시 찾을 수 있으면 됩니다.</p>
-      <ul>
-      <li><label><input type="checkbox"> <code>GET /movies/{id}</code>에 기존 영화 번호 <code>2</code>를 넣어 2번 영화 한 편을 찾았습니다.</label></li>
-      <li><label><input type="checkbox"> 새 영화를 등록하고, 응답의 번호를 단건 조회에 그대로 넣어 같은 제목을 확인했습니다.</label></li>
-      <li><label><input type="checkbox"> 주소에서 받은 <code>id</code>가 <code>movies.get(id)</code>에 쓰이는 줄을 가리킬 수 있습니다.</label></li>
-      </ul>
-    </div>
   <article id="movie-find">
     <h3>영화 한 편 조회하기</h3>
     <ol>
@@ -387,7 +375,7 @@ public class MovieController {
       </tbody>
     </table>
     <div class="card checkpoint">
-      <h4>실습 완료 · 두 화면 보여주기</h4>
+      <h4>등록과 조회 응답 비교하기</h4>
       <p>등록 응답에서 새 번호를 짚고, 단건 조회 화면에서 그 번호와 제목을 찾아 보여 주세요. 마지막으로 코드에서 <code>put()</code>이 있는 줄과 <code>get()</code>이 있는 줄을 찾아봅니다.</p>
     </div>
   </article>
@@ -402,7 +390,7 @@ public class MovieController {
         <li>같은 칸을 <code>2</code>로 바꿔 실행합니다. 1번 영화 대신 2번 영화가 보이는지 확인합니다.</li>
         <li>다시 <code>1</code>을 넣어 처음과 같은 응답이 나오는지 봅니다. 마지막으로 목록을 조회해 이 세 번의 조회 때문에 영화가 늘어났는지 확인합니다.</li>
       </ol>
-      <div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p>단건 조회의 <code>id</code>가 <strong>1 → 2 → 1</strong>로 바뀝니다. 조회 전후의 전체 영화 수는 같습니다.</p></div>
+      <div class="lesson-note"><h4 class="lesson-note-title">실행 결과</h4><p>단건 조회의 <code>id</code>가 <strong>1 → 2 → 1</strong>로 바뀝니다. 조회 전후의 전체 영화 수는 같습니다.</p></div>
     </div>
 
     <div class="card">
@@ -415,7 +403,7 @@ public class MovieController {
         <li>다시 목록을 조회해 영화가 두 편 늘었는지 확인합니다.</li>
       </ol>
       <div class="lesson-note"><h4 class="lesson-note-title">막히면 힌트</h4><p>제목은 등록 요청의 본문에, 번호는 단건 조회의 <code>id</code> 칸에 넣습니다. 적어 둔 A와 B 대신 실제 숫자를 입력하세요.</p></div>
-      <div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p>B를 조회하면 <strong>라따뚜이</strong>, A를 조회하면 <strong>토이 스토리</strong>가 나옵니다. 두 등록 응답은 각각 <code>201</code>이고, 최종 목록은 시작할 때보다 두 편 늘어납니다.</p></div>
+      <div class="lesson-note"><h4 class="lesson-note-title">실행 결과</h4><p>B를 조회하면 <strong>라따뚜이</strong>, A를 조회하면 <strong>토이 스토리</strong>가 나옵니다. 두 등록 응답은 각각 <code>201</code>이고, 최종 목록은 시작할 때보다 두 편 늘어납니다.</p></div>
     </div>
 
     <div class="card">
@@ -426,7 +414,7 @@ public class MovieController {
         <li><code>POST /movies</code>에 <code>{"title":"루카"}</code>를 보내고 실제로 받은 번호를 기록합니다.</li>
         <li>그 번호로 다시 조회합니다. 바로 전 조회와 상태 코드가 어떻게 달라졌나요?</li>
       </ol>
-      <div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p>등록 전에는 <code>404</code>, 등록 후 받은 번호로 조회하면 <code>200</code>과 제목 <strong>루카</strong>가 나옵니다. 두 경우의 차이를 <code>movies.put(id, movie)</code> 줄과 연결해 설명하세요.</p></div>
+      <div class="lesson-note"><h4 class="lesson-note-title">실행 결과</h4><p>등록 전에는 <code>404</code>, 등록 후 받은 번호로 조회하면 <code>200</code>과 제목 <strong>루카</strong>가 나옵니다. 두 경우의 차이를 <code>movies.put(id, movie)</code> 줄과 연결해 설명하세요.</p></div>
     </div>
 
     <div class="card checkpoint">

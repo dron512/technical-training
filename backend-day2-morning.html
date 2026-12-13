@@ -63,17 +63,10 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 @media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
-.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
-.completion h3{margin-bottom:6px}
-.completion p{margin-bottom:8px}
-.completion ul{list-style:none;margin:0;padding:0}
-.completion label{display:block;padding:5px 0;cursor:pointer}
-.completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
-<link rel="stylesheet" href="backend-lesson-pages.css">
-<script src="backend-lesson-pages.js" defer></script>
+<link rel="stylesheet" href="backend-lesson-pages.css?v=chapter-audio">
 </head>
-<body>
+<body class="lesson-chapter">
 
 
 <header><div class="wrap">
@@ -89,13 +82,18 @@ footer{border-top:1px solid var(--line);padding-top:17px}
       <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
       <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
       <a href="backend-day5-morning.html" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
-      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day5-afternoon.html" title="영화 한 편에 리뷰 여러 개 달기">9장</a>
       <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
       <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
     </nav>
-    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">반복 미션</a></nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#rounds">반복 미션</a></nav>
 </div></header>
 <main>
+  <section id="chapter-audio" class="chapter-audio" aria-labelledby="chapter-audio-title">
+    <h2 id="chapter-audio-title">3장 음성 안내</h2>
+    <audio controls preload="none" src="backend-chapter-03.mp3" aria-labelledby="chapter-audio-title"></audio>
+    <a href="backend-chapter-03.mp3" download>MP3 다운로드</a>
+  </section>
 
 <section id="guided" aria-labelledby="guided-title">
   <div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 한 권의 번호를 그대로 두고 제목만 바꿉니다.</p></div>
@@ -244,16 +242,7 @@ public class BookController {
   </article>
 </section>
 <section id="independent" aria-labelledby="independent-title">
-  <div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>기존 영화 Controller에 수정 메서드 하나를 추가합니다.</p></div>
-    <div id="completion" class="card completion">
-      <h3>이 장의 완료 기준</h3>
-      <p>같은 번호에서 제목만 달라지는 것을 보여 줍니다.</p>
-      <ul>
-      <li><label><input type="checkbox"> 수정 전 단건 조회에서 바꿀 영화의 번호와 제목을 확인했습니다.</label></li>
-      <li><label><input type="checkbox"> <code>PUT /movies/{id}</code>로 제목을 바꾸고 <code>200</code> 응답을 받았습니다.</label></li>
-      <li><label><input type="checkbox"> 다시 조회하니 번호와 전체 영화 수는 그대로이고, 고른 영화의 제목만 달라졌습니다.</label></li>
-      </ul>
-    </div>
+  <div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p><code>MovieController.java</code>에 수정 메서드를 추가합니다. 영화 한 편의 제목을 바꾸고 같은 번호로 다시 조회해 보세요.</p></div>
   <article>
     <h3>영화 제목 바꾸기</h3>
     <ol>
@@ -359,9 +348,9 @@ public class MovieController {
   <article id="rounds">
     <h3>반복 미션 · 번호와 제목을 바꿔 보기</h3>
     <p>매번 <strong>어느 번호를 바꿀지 적기 → 바꾸기 전 조회 → 수정 → 다시 조회</strong> 순서로 해보세요. 여러 미션을 이어서 할 때는 서버를 켜 둡니다.</p>
-    <div class="card"><h4>A · 같은 번호 두 번 수정</h4><p>번호 1의 제목을 <strong>첫 번째 제목</strong>으로 바꾸고 조회합니다. 다시 같은 번호를 <strong>두 번째 제목</strong>으로 바꾸고 조회합니다. 번호 2의 제목은 바뀌지 않았는지도 확인하세요.</p><div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p>1번에는 두 번째 제목만 남고, 2번의 제목과 전체 영화 수는 그대로입니다.</p></div></div>
-    <div class="card"><h4>B · 새 영화 등록 후 수정</h4><p><code>POST /movies</code>에 <code>{"title":"월-E"}</code>를 보내 받은 번호를 메모하세요. 그 번호로 제목을 <strong>월-E 다시 보기</strong>로 바꾼 뒤 단건 조회합니다. 등록할 때 붙은 번호가 그대로인지 보여 주세요.</p><div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p>등록은 <code>201</code>, 수정과 재조회는 각각 <code>200</code>입니다. 제목만 바뀝니다.</p></div></div>
-    <div class="card"><h4>C · 없는 번호와 빈 제목</h4><p><code>PUT /movies/99999</code>에 <code>{"title":"오늘의 영화"}</code>를 보내 <code>404</code> 응답을 확인합니다. 다음으로 기존 2번을 <code>{"title":""}</code>으로 바꿔 보고, 2번의 현재 제목을 다시 확인합니다.</p><div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p>없는 번호는 <code>404</code>, 기존 번호에 빈 제목은 <code>400</code>입니다. 2번 제목은 두 번째 요청 때문에 바뀌지 않습니다.</p></div></div>
+    <div class="card"><h4>A · 같은 번호 두 번 수정</h4><p>번호 1의 제목을 <strong>첫 번째 제목</strong>으로 바꾸고 조회합니다. 다시 같은 번호를 <strong>두 번째 제목</strong>으로 바꾸고 조회합니다. 번호 2의 제목은 바뀌지 않았는지도 확인하세요.</p><div class="lesson-note"><h4 class="lesson-note-title">실행 결과</h4><p>1번에는 두 번째 제목만 남고, 2번의 제목과 전체 영화 수는 그대로입니다.</p></div></div>
+    <div class="card"><h4>B · 새 영화 등록 후 수정</h4><p><code>POST /movies</code>에 <code>{"title":"월-E"}</code>를 보내 받은 번호를 메모하세요. 그 번호로 제목을 <strong>월-E 다시 보기</strong>로 바꾼 뒤 단건 조회합니다. 등록할 때 붙은 번호가 그대로인지 보여 주세요.</p><div class="lesson-note"><h4 class="lesson-note-title">실행 결과</h4><p>등록은 <code>201</code>, 수정과 재조회는 각각 <code>200</code>입니다. 제목만 바뀝니다.</p></div></div>
+    <div class="card"><h4>C · 없는 번호와 빈 제목</h4><p><code>PUT /movies/99999</code>에 <code>{"title":"오늘의 영화"}</code>를 보내 <code>404</code> 응답을 확인합니다. 다음으로 기존 2번을 <code>{"title":""}</code>으로 바꿔 보고, 2번의 현재 제목을 다시 확인합니다.</p><div class="lesson-note"><h4 class="lesson-note-title">실행 결과</h4><p>없는 번호는 <code>404</code>, 기존 번호에 빈 제목은 <code>400</code>입니다. 2번 제목은 두 번째 요청 때문에 바뀌지 않습니다.</p></div></div>
     <div class="card">
       <h4>D · 같은 제목 보내기, 다른 결과 비교하기</h4>
       <ol>
@@ -369,7 +358,7 @@ public class MovieController {
         <li><code>{"title":"또 보고 싶은 영화"}</code>를 <code>PUT /movies/{id}</code>로 2번에 보냅니다. 다시 목록을 조회해 영화 수를 적습니다.</li>
         <li>같은 JSON을 이번에는 <code>POST /movies</code>로 보냅니다. 받은 번호와 목록의 영화 수를 확인합니다.</li>
       </ol>
-      <div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p><code>PUT</code>에서는 번호가 2이고 전체 개수는 그대로입니다. <code>POST</code>에서는 다른 번호가 붙고 개수가 하나 늘어납니다. 마지막 목록에는 제목이 같은 영화가 두 편 있습니다.</p></div>
+      <div class="lesson-note"><h4 class="lesson-note-title">실행 결과</h4><p><code>PUT</code>에서는 번호가 2이고 전체 개수는 그대로입니다. <code>POST</code>에서는 다른 번호가 붙고 개수가 하나 늘어납니다. 마지막 목록에는 제목이 같은 영화가 두 편 있습니다.</p></div>
     </div>
     <div class="card">
       <h4>E · 요청 주소의 번호로 수정하기</h4>

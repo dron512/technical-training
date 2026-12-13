@@ -63,17 +63,10 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 @media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
-.completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
-.completion h3{margin-bottom:6px}
-.completion p{margin-bottom:8px}
-.completion ul{list-style:none;margin:0;padding:0}
-.completion label{display:block;padding:5px 0;cursor:pointer}
-.completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
-<link rel="stylesheet" href="backend-lesson-pages.css">
-<script src="backend-lesson-pages.js" defer></script>
+<link rel="stylesheet" href="backend-lesson-pages.css?v=chapter-audio">
 </head>
-<body>
+<body class="lesson-chapter">
 
 
 <header><div class="wrap">
@@ -89,13 +82,18 @@ footer{border-top:1px solid var(--line);padding-top:17px}
       <a href="backend-day3-afternoon.html" title="입력 확인은 Service에 맡기기">6장</a>
       <a href="backend-day4-morning.html" title="다시 켜도 남는 저장소 만들기">7장</a>
       <a href="backend-day5-morning.html" aria-current="page" title="DB에서 제목 바꾸고 한 편 지우기">8장</a>
-      <a href="backend-day5-afternoon.html" title="번호로 영화와 감독 연결하기">9장</a>
+      <a href="backend-day5-afternoon.html" title="영화 한 편에 리뷰 여러 개 달기">9장</a>
       <a href="backend-day6-morning.html" title="내 API를 한 바퀴 점검하기">10장</a>
       <a href="backend-day6-afternoon.html" title="짝과 API 시연하기">11장</a>
     </nav>
-    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#completion">완료 기준</a><a href="#rounds">반복 미션</a></nav>
+    <nav aria-label="실습 구역 이동"><a href="#guided">같이 해보기</a><a href="#independent">스스로 해보기</a><a href="#rounds">반복 미션</a></nav>
 </div></header>
 <main>
+  <section id="chapter-audio" class="chapter-audio" aria-labelledby="chapter-audio-title">
+    <h2 id="chapter-audio-title">8장 음성 안내</h2>
+    <audio controls preload="none" src="backend-chapter-08.mp3" aria-labelledby="chapter-audio-title"></audio>
+    <a href="backend-chapter-08.mp3" download>MP3 다운로드</a>
+  </section>
 <section id="guided" aria-labelledby="guided-title">
 <div class="practice-heading"><h2 id="guided-title">같이 해보기</h2><p>도서 예제로 먼저 확인합니다.</p></div>
 <article><h3>HashMap과 H2가 같은 일을 하는 방법</h3>
@@ -230,16 +228,7 @@ public class BookController {
   </article>
 </section>
 <section id="independent" aria-labelledby="independent-title">
-<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>영화 예제로 같은 동작을 직접 실행합니다.</p></div>
-    <div id="completion" class="card completion">
-      <h3>이 장의 완료 기준</h3>
-      <p>H2에 저장한 영화가 수정되고 지워지는 것을 한 편씩 확인합니다.</p>
-      <ul>
-      <li><label><input type="checkbox"> 연습 영화 두 편의 번호를 기록했습니다.</label></li>
-      <li><label><input type="checkbox"> 한 편의 제목을 바꾸고 같은 번호로 다시 조회해 새 제목을 확인했습니다.</label></li>
-      <li><label><input type="checkbox"> 다른 한 편을 삭제한 뒤 앱을 다시 실행했습니다. 수정한 영화는 새 제목 그대로이고 삭제한 번호는 <code>404</code>입니다.</label></li>
-      </ul>
-    </div>
+<div class="practice-heading independent-heading"><h2 id="independent-title">스스로 해보기</h2><p>H2에 연습 영화 두 편을 등록합니다. 한 편은 제목을 바꾸고 다른 한 편은 지운 뒤, 서버를 다시 켜서 두 번호를 각각 조회합니다.</p></div>
 <article><h3>영화 API에 수정과 삭제 추가</h3>
  <ol><li><code>MovieService.java</code>의 <code>update</code>와 <code>delete</code>를 한 줄씩 읽고, 아래 예제로 교체합니다.</li><li><code>MovieController.java</code>도 교체한 다음 서버를 재시작합니다. Swagger UI를 새로고침합니다.</li><li>테스트 영화 두 편을 등록하고 번호를 적습니다. 한 편은 제목을 수정하고, 다른 한 편만 삭제하세요.</li><li>서버를 다시 켜고 두 번호를 각각 확인합니다. 한 편은 새 제목이 나오고, 지운 번호는 404입니다.</li></ol>
  <div class="lesson-note"><h4 class="lesson-note-title">전체 코드 · 영화</h4><h4>MovieService.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>MovieService.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 기존 내용을 전체 선택하고 첫 줄부터 이 코드로 바꿉니다.</span></p>
