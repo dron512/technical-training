@@ -33,9 +33,7 @@ article>h3{font-size:clamp(23px,4vw,31px)}
 .checkpoint p:last-child,.checkpoint ul:last-child{margin-bottom:0}
 .role{color:var(--green);font-weight:750;margin-bottom:4px}
 .lead,.muted{color:var(--muted)}
-.card,details{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
-summary{cursor:pointer;font-weight:750}
-summary + *{margin-top:12px}
+.card,.lesson-note{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
 .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
 .flow div{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#e7efe8}
 .flow strong{display:block}
@@ -62,7 +60,7 @@ th{background:#e6efe8}
 aside{border-left:4px solid var(--green);background:#e6efe8;padding:10px 14px;margin-block:18px}
 footer{border-top:1px solid var(--line);padding-top:17px}
 :focus-visible{outline:3px solid #bb640d;outline-offset:3px}
-@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,details{padding-inline:13px}}
+@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
 .completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
@@ -72,6 +70,8 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 .completion label{display:block;padding:5px 0;cursor:pointer}
 .completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
+<link rel="stylesheet" href="backend-lesson-pages.css">
+<script src="backend-lesson-pages.js" defer></script>
 </head>
 <body>
 
@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);padding-top:17px}
     <p class="header-meta">백엔드 기초 A · 4장</p>
     <h1>번호로 삭제하고 다시 확인하기</h1><p class="intro">삭제 전후에 같은 번호를 조회하며, 삭제한 영화 한 편만 목록에서 빠지는지 확인합니다.</p>
     <nav class="day-nav" aria-label="장 이동">
-      <a href="index.html">전체 목차</a>
+      <a href="backend-index.html">전체 목차</a>
       <a href="backend-lessons-01-04.html" title="HashMap으로 만드는 첫 API">1장</a>
       <a href="backend-lessons-05-08.html" title="번호로 한 건 찾는 API">2장</a>
       <a href="backend-day2-morning.html" title="번호는 그대로 두고 제목 바꾸기">3장</a>
@@ -117,7 +117,8 @@ footer{border-top:1px solid var(--line);padding-top:17px}
       <li><code>DELETE /books/{id}</code>를 펼쳐 <strong>Try it out</strong>을 누른 뒤 <code>id</code>에 <code>2</code>를 넣고 실행합니다. 이 요청에는 제목을 넣는 본문이 필요 없습니다.</li>
       <li><code>204</code>가 나오면 삭제가 끝난 것입니다. 같은 번호로 <code>GET</code>을 실행하면 <code>404</code>가 나옵니다. <code>GET /books</code>에서는 1번 도서만 남았는지 확인합니다.</li>
     </ol>
-    <pre><code>    @DeleteMapping("/{id}")
+    <p class="example-placement"><strong>넣을 위치</strong> <b>BookController.java</b> <span><code>update()</code>의 닫는 <code>}</code> 아래, <code>public record BookRequest</code> 위에 추가합니다.</span></p>
+<pre><code>    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable("id") int id) {
         Book removed = books.remove(id);
@@ -128,7 +129,8 @@ footer{border-top:1px solid var(--line);padding-top:17px}
         }
     }</code></pre><button class="secondary screen-only" type="button" data-copy="previous">도서 메서드 복사</button>
     <p><code>removed</code>에 책이 들어 있으면 한 권을 지운 것입니다. 빈 값 <code>null</code>이라면 지울 번호가 없었다는 뜻이라 <code>404</code>로 알려 줍니다. 성공했을 때 돌려줄 도서 정보가 없으므로 반환 타입은 <code>void</code>, 응답 코드는 <code>204</code>입니다.</p>
-    <details><summary>완성 코드와 비교 · BookController.java</summary><pre><code>package com.example.catalog;
+    <div class="lesson-note"><h4 class="lesson-note-title">완성 코드와 비교 · BookController.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>BookController.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 기존 내용을 전체 선택하고 첫 줄부터 이 코드로 바꿉니다.</span></p>
+<pre><code>package com.example.catalog;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -211,15 +213,24 @@ public class BookController {
     }
 
     public record BookRequest(String title) {}
-}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></details>
-    <div class="card checkpoint"><h4>잠깐 멈춰 확인</h4><p>2번을 지운 직후에 <code>DELETE /books/2</code>를 한 번 더 누르면 어떻게 될까요?</p><details><summary>답 확인</summary><p>첫 요청은 <code>204</code>입니다. 두 번째 요청에서는 키 2가 이미 없어서 <code>remove(2)</code>가 <code>null</code>을 반환하고, 응답은 <code>404</code>가 됩니다.</p></details></div>
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></div>
+    <div class="card checkpoint">
+      <h4>한 번 지운 번호를 다시 지우면 404가 나옵니다</h4>
+      <p><code>books.remove(id)</code>는 지운 책을 돌려줍니다. 같은 번호를 다시 지우면 그 키가 없어서 <code>null</code>을 돌려줍니다.</p>
+      <p class="example-placement"><strong>볼 위치</strong> <b>Swagger UI 요청 순서</b> <span><code>DELETE /books/{id}</code>의 <code>id</code>에 같은 번호를 두 번 넣습니다. 오른쪽 숫자는 응답에서 확인합니다.</span></p>
+<pre><code>DELETE /books/2   → 204
+DELETE /books/2   → 404</code></pre>
+<button class="secondary screen-only" type="button" data-copy="previous">요청 순서 복사</button>
+      <p><strong>같이 실행</strong> 2번 책이 있는 상태에서 Swagger UI의 <code>DELETE /books/{id}</code>에 2를 넣고 연달아 두 번 실행합니다. 앞에서 이미 지웠다면 새 연습용 책을 등록하고 받은 번호로 같은 순서를 진행합니다.</p>
+      <p><strong>실행 결과</strong> 첫 응답의 <code>204</code>는 삭제 완료, 두 번째 응답의 <code>404</code>는 해당 번호가 없다는 뜻입니다.</p>
+    </div>
   </article>
 
   <article class="guided-run" aria-label="단계별 따라 하기">
     <h3>삭제 성공과 조회 실패를 구분하기</h3>
     <p>같은 번호에 다른 요청을 보내면서, <strong>실행한 요청 이름</strong>과 <strong>응답 숫자</strong>를 같이 읽습니다.</p>
     <h4>지울 번호와 제목 확인</h4><p>새 메서드를 적용하고 앱을 재시작합니다. <code>GET /books/{id}</code>에서 <code>2</code>를 입력하고, 정말 지우려는 2번 도서인지 제목을 읽습니다.</p><p><strong>화면에서 확인</strong> 응답 본문의 <code>id</code>가 2이고 조회 코드는 <code>200</code>입니다.</p><h4>번호만 넣고 삭제</h4><p><code>DELETE /books/{id}</code>의 <code>id</code> 칸에 같은 <code>2</code>를 넣고 실행합니다.</p><p><strong>화면에서 확인</strong> 상태 코드가 <code>204</code>입니다. 출력할 본문이 비어 있어도 삭제 성공입니다.</p><h4>삭제한 번호와 남은 번호 비교</h4><p><code>GET /books/{id}</code>로 2번을 조회한 뒤 1번도 조회합니다. <code>GET /books</code>로 목록을 확인합니다.</p><p><strong>화면에서 확인</strong> 2번은 <code>404</code>, 1번은 <code>200</code>입니다. 목록에는 1번이 남습니다.</p>
-    <details><summary>다음 단계로 가기 전에</summary><p>삭제 후 확인할 때 앱을 재시작하지 않습니다. 연습 앱에서 재시작하면 생성자에 들어 있는 두 책이 다시 만들어집니다.</p></details>
+    <div class="lesson-note"><h4 class="lesson-note-title">다음 단계로 가기 전에</h4><p>삭제 후 확인할 때 앱을 재시작하지 않습니다. 연습 앱에서 재시작하면 생성자에 들어 있는 두 책이 다시 만들어집니다.</p></div>
   </article>
 </section>
 <section id="independent" aria-labelledby="independent-title">
@@ -241,8 +252,9 @@ public class BookController {
       <li>서버를 재시작하고 <code>GET /movies/{id}</code>로 2번 영화가 있는지 확인합니다. 이어서 <code>DELETE /movies/{id}</code>에 <code>2</code>를 보내고, 같은 번호를 다시 조회합니다.</li>
       <li><code>GET /movies</code>에서 지운 2번은 빠졌고 1번은 남아 있는지 확인합니다.</li>
     </ol>
-    <details><summary>막히면 힌트</summary><p>번호는 주소의 <code>id</code>로 받습니다. <code>remove(id)</code>의 결과를 변수에 저장하고, 그 값이 <code>null</code>인지 검사하세요. <code>204</code>에서는 응답 본문을 찾을 필요가 없습니다.</p></details>
-    <details><summary>작성한 메서드와 비교</summary><pre><code>    @DeleteMapping("/{id}")
+    <div class="lesson-note"><h4 class="lesson-note-title">막히면 힌트</h4><p>번호는 주소의 <code>id</code>로 받습니다. <code>remove(id)</code>의 결과를 변수에 저장하고, 그 값이 <code>null</code>인지 검사하세요. <code>204</code>에서는 응답 본문을 찾을 필요가 없습니다.</p></div>
+    <div class="lesson-note"><h4 class="lesson-note-title">작성한 메서드와 비교</h4><p class="example-placement"><strong>넣을 위치</strong> <b>MovieController.java</b> <span><code>update()</code>의 닫는 <code>}</code> 아래, <code>public record MovieRequest</code> 위에 추가합니다.</span></p>
+<pre><code>    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable("id") int id) {
         Movie removed = movies.remove(id);
@@ -251,8 +263,9 @@ public class BookController {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "영화를 찾을 수 없습니다.");
         }
-    }</code></pre><button class="secondary screen-only" type="button" data-copy="previous">영화 메서드 복사</button></details>
-    <details><summary>완성 코드와 비교 · MovieController.java</summary><pre><code>package com.example.catalog;
+    }</code></pre><button class="secondary screen-only" type="button" data-copy="previous">영화 메서드 복사</button></div>
+    <div class="lesson-note"><h4 class="lesson-note-title">완성 코드와 비교 · MovieController.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>MovieController.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 기존 내용을 전체 선택하고 첫 줄부터 이 코드로 바꿉니다.</span></p>
+<pre><code>package com.example.catalog;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -335,14 +348,14 @@ public class MovieController {
     }
 
     public record MovieRequest(String title) {}
-}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></details>
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></div>
   </article>
   <article id="rounds">
     <h3>반복 미션 · 지울 번호를 바꿔 보기</h3>
     <p>삭제 전에는 <strong>번호와 제목</strong>을 같이 확인하고, 삭제 후에는 <strong>같은 번호</strong>를 다시 조회합니다. 제목이 같아도 번호가 다르면 다른 영화입니다.</p>
-    <div class="card"><h4>A · 등록한 영화만 골라 삭제</h4><p>영화 두 편을 등록하고 받은 번호 두 개를 적습니다. 두 번째 번호의 영화만 삭제한 뒤, 그 번호는 <code>404</code>, 첫 번째 번호는 <code>200</code>인지 각각 조회하세요.</p><details><summary>성공 기준</summary><p>삭제 요청은 <code>204</code>입니다. 두 번째로 등록한 영화만 목록에서 빠집니다.</p></details></div>
-    <div class="card"><h4>B · 같은 번호를 한 번 더 삭제</h4><p>미션 A에서 이미 지운 번호를 다시 삭제합니다. 첫 번째 요청과 두 번째 요청의 응답 코드가 왜 다른지 옆 사람에게 설명하세요.</p><details><summary>성공 기준</summary><p>재삭제는 <code>404</code>입니다. 이미 없는 키를 <code>remove</code>하면 <code>null</code>이 돌아옵니다.</p></details></div>
-    <div class="card"><h4>C · 등록 → 수정 → 삭제</h4><p>내가 고른 제목으로 영화 한 편을 등록합니다. 받은 번호로 제목을 바꾸고 단건 조회로 확인한 뒤, 같은 번호를 삭제합니다. 마지막에 다시 조회합니다.</p><details><summary>성공 기준</summary><p><code>POST 201 → PUT 200 → GET 200 → DELETE 204 → GET 404</code> 순서입니다. 마지막 조회가 실패해야 작업이 끝납니다.</p></details></div>
+    <div class="card"><h4>A · 등록한 영화만 골라 삭제</h4><p>영화 두 편을 등록하고 받은 번호 두 개를 적습니다. 두 번째 번호의 영화만 삭제한 뒤, 그 번호는 <code>404</code>, 첫 번째 번호는 <code>200</code>인지 각각 조회하세요.</p><div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p>삭제 요청은 <code>204</code>입니다. 두 번째로 등록한 영화만 목록에서 빠집니다.</p></div></div>
+    <div class="card"><h4>B · 같은 번호를 한 번 더 삭제</h4><p>미션 A에서 이미 지운 번호를 다시 삭제합니다. 첫 번째 요청과 두 번째 요청의 응답 코드가 왜 다른지 옆 사람에게 설명하세요.</p><div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p>재삭제는 <code>404</code>입니다. 이미 없는 키를 <code>remove</code>하면 <code>null</code>이 돌아옵니다.</p></div></div>
+    <div class="card"><h4>C · 등록 → 수정 → 삭제</h4><p>내가 고른 제목으로 영화 한 편을 등록합니다. 받은 번호로 제목을 바꾸고 단건 조회로 확인한 뒤, 같은 번호를 삭제합니다. 마지막에 다시 조회합니다.</p><div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p><code>POST 201 → PUT 200 → GET 200 → DELETE 204 → GET 404</code> 순서입니다. 마지막 조회가 실패해야 작업이 끝납니다.</p></div></div>
     <div class="card">
       <h4>D · 제목이 같은 영화 중 한 편만 삭제</h4>
       <ol>
@@ -350,16 +363,16 @@ public class MovieController {
         <li><code>GET /movies</code>에서 제목이 같은 두 편을 찾아 번호를 비교합니다. 그중 첫 번째로 받은 번호만 <code>DELETE</code>로 지웁니다.</li>
         <li>두 번호를 하나씩 조회합니다. 어느 번호가 남고 어느 번호가 사라졌는지 말해 보세요.</li>
       </ol>
-      <details><summary>성공 기준</summary><p>삭제한 번호는 <code>404</code>, 나중에 받은 번호는 <code>200</code>입니다. 목록에는 같은 제목을 가진 두 편 중 한 편만 남습니다.</p></details>
+      <div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p>삭제한 번호는 <code>404</code>, 나중에 받은 번호는 <code>200</code>입니다. 목록에는 같은 제목을 가진 두 편 중 한 편만 남습니다.</p></div>
     </div>
     <div class="card">
       <h4>E · 삭제한 영화의 제목을 다시 바꿀 수 있을까요?</h4>
       <ol>
         <li>연습 영화 한 편을 등록하고 제목을 한 번 수정합니다. 등록 응답에서 받은 번호를 메모해 두세요.</li>
-        <li>같은 번호를 <code>DELETE</code>한 뒤, 그 번호에 새 제목을 보내는 <code>PUT</code>을 다시 해 봅니다. 실행하기 전에 어떤 응답 코드가 나올지 예상하세요.</li>
+        <li>같은 번호를 <code>DELETE</code>한 뒤, 그 번호에 새 제목을 보내는 <code>PUT</code>을 다시 해 봅니다. 이미 지운 번호이므로 두 요청에서 <code>404</code> 응답을 확인합니다.</li>
         <li>같은 제목의 영화를 정말 다시 넣고 싶다면 <code>POST</code>로 등록합니다. 이전 번호와 새로 받은 번호를 비교합니다.</li>
       </ol>
-      <details><summary>성공 기준</summary><p>이미 삭제한 번호의 <code>PUT</code>은 <code>404</code>입니다. 서버를 재시작하지 않고 <code>POST</code>하면 새 번호가 발급됩니다. 이전 번호를 다시 조회하면 여전히 <code>404</code>입니다.</p></details>
+      <div class="lesson-note"><h4 class="lesson-note-title">성공 기준</h4><p>이미 삭제한 번호의 <code>PUT</code>은 <code>404</code>입니다. 서버를 재시작하지 않고 <code>POST</code>하면 새 번호가 발급됩니다. 이전 번호를 다시 조회하면 여전히 <code>404</code>입니다.</p></div>
     </div>
     <div class="card checkpoint">
       <h4>F · 짝이 고른 번호만 지우기</h4>

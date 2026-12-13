@@ -33,9 +33,7 @@ article>h3{font-size:clamp(23px,4vw,31px)}
 .checkpoint p:last-child,.checkpoint ul:last-child{margin-bottom:0}
 .role{color:var(--green);font-weight:750;margin-bottom:4px}
 .lead,.muted{color:var(--muted)}
-.card,details{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
-summary{cursor:pointer;font-weight:750}
-summary + *{margin-top:12px}
+.card,.lesson-note{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
 .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
 .flow div{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#e7efe8}
 .flow strong{display:block}
@@ -62,7 +60,7 @@ th{background:#e6efe8}
 aside{border-left:4px solid var(--green);background:#e6efe8;padding:10px 14px;margin-block:18px}
 footer{border-top:1px solid var(--line);padding-top:17px}
 :focus-visible{outline:3px solid #bb640d;outline-offset:3px}
-@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,details{padding-inline:13px}}
+@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
 .completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
@@ -72,6 +70,8 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 .completion label{display:block;padding:5px 0;cursor:pointer}
 .completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
+<link rel="stylesheet" href="backend-lesson-pages.css">
+<script src="backend-lesson-pages.js" defer></script>
 </head>
 <body>
 
@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);padding-top:17px}
     <p class="header-meta">백엔드 기초 A · 6장</p>
     <h1>입력 확인은 Service에 맡기기</h1><p class="intro">Repository가 저장을 맡는 상태에서, 제목을 검사하는 일을 Service로 옮깁니다.</p>
     <nav class="day-nav" aria-label="장 이동">
-      <a href="index.html">전체 목차</a>
+      <a href="backend-index.html">전체 목차</a>
       <a href="backend-lessons-01-04.html" title="HashMap으로 만드는 첫 API">1장</a>
       <a href="backend-lessons-05-08.html" title="번호로 한 건 찾는 API">2장</a>
       <a href="backend-day2-morning.html" title="번호는 그대로 두고 제목 바꾸기">3장</a>
@@ -102,7 +102,8 @@ footer{border-top:1px solid var(--line);padding-top:17px}
  <p><code>POST /books</code>에 <code>{"title":""}</code>을 보내 <code>400</code>을 확인합니다. 지금은 Controller에서 빈 제목을 검사합니다. 이 장에서는 이 검사를 <strong>Service</strong>로 옮깁니다.</p>
  <div class="flow"><div><strong>Controller</strong>요청 본문에서 제목을 읽습니다.</div><div><strong>Service</strong>제목이 비어 있는지 확인합니다.</div><div><strong>Repository</strong>제목을 받아 실제로 저장합니다.</div></div>
  <ol><li>5장의 <code>BookRepository.java</code>는 그대로 두고 같은 패키지에 <code>BookService.java</code>를 추가합니다.</li><li>기존 <code>BookController.java</code>를 교체합니다. <code>create()</code>에 있는 <code>service.create(request.title())</code>를 찾아 제목이 어디로 넘어가는지 봅니다.</li><li>재시작하고 같은 빈 제목을 다시 보냅니다. 이전처럼 400인지 확인합니다. 이어 실제 제목을 보내고 201과 받은 번호를 확인합니다.</li></ol>
- <details><summary>전체 코드 펼치기 · 도서</summary><h4>BookService.java</h4><pre><code>package com.example.catalog;
+ <div class="lesson-note"><h4 class="lesson-note-title">전체 코드 · 도서</h4><h4>BookService.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>BookService.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 새 파일을 만들고 첫 줄부터 전체 코드를 붙입니다.</span></p>
+<pre><code>package com.example.catalog;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -154,7 +155,8 @@ public class BookService {
                     HttpStatus.NOT_FOUND, &quot;도서를 찾을 수 없습니다.&quot;);
         }
     }
-}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookService.java 복사</button><h4>BookController.java</h4><pre><code>package com.example.catalog;
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookService.java 복사</button><h4>BookController.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>BookController.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 기존 내용을 전체 선택하고 첫 줄부터 이 코드로 바꿉니다.</span></p>
+<pre><code>package com.example.catalog;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -197,15 +199,28 @@ public class BookController {
     }
 
     public record BookRequest(String title) {}
-}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></details>
- <div class="card checkpoint"><h4>잠깐 멈춰 확인</h4><p>빈 제목 요청은 세 파일 중 어디에서 멈추나요?</p><details><summary>답 확인</summary><p>Service에서 멈춥니다. Repository가 저장하는 줄까지 실행되지 않습니다.</p></details></div>
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></div>
+ <div class="card checkpoint">
+      <h4>빈 제목은 Service에서 거절합니다</h4>
+      <p>Service는 제목이 없거나 공백뿐이면 <code>400</code> 오류를 응답하도록 합니다. 저장하는 <code>repository.create(title)</code>는 검사를 통과했을 때 실행됩니다.</p>
+      <p class="example-placement"><strong>넣을 위치</strong> <b>BookService.java</b> <span><code>create(String title)</code>의 여는 <code>{</code>와 닫는 <code>}</code> 사이의 내용 전체를 교체합니다. <code>update()</code>의 제목 검사와 구분합니다.</span></p>
+<pre><code>if (title == null || title.isBlank()) {
+    throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST, "제목을 입력하세요.");
+}
+return repository.create(title);</code></pre>
+<button class="secondary screen-only" type="button" data-copy="previous">코드 복사</button>
+      <p><strong>같이 실행</strong> <code>BookService.java</code>의 <code>create()</code>에서 위 코드를 찾습니다. Swagger UI의 <code>POST /books</code>에 <code>{"title":"   "}</code>과 <code>{"title":"입력 검사 연습"}</code>을 차례로 보냅니다.</p>
+      <p><strong>실행 결과</strong> 공백 제목은 <code>400</code>이고 저장되지 않습니다. 두 번째 요청은 <code>201</code>이며 새 책의 번호가 나옵니다.</p>
+    </div>
  </article>
 
   <article class="guided-run" aria-label="단계별 따라 하기">
     <h3>빈 제목과 정상 제목을 번갈아 보내기</h3>
     <p>Service는 저장 전에 <strong>입력 값이 규칙에 맞는지 확인하는 파일</strong>입니다. 빈 제목과 정상 제목을 번갈아 넣으면 어느 요청이 저장소까지 갔는지 볼 수 있습니다.</p>
-    <h4>먼저 현재 목록 기록</h4><p><code>GET /books</code>에서 권수를 적습니다. <code>BookService.java</code>를 추가하고 <code>BookController.java</code>를 교체한 뒤 재시작합니다. 5장에서 만든 <code>BookRepository.java</code>는 그대로 사용합니다.</p><p><strong>화면에서 확인</strong> 기본 목록이 보입니다. 이전 실행 중에 직접 넣었던 책은 메모리 저장이므로 다시 시작하면 사라집니다. 실제 비교에 사용할 권수는 재시작 뒤 다시 셉니다.</p><h4>실패 요청부터 실행</h4><p><code>POST /books</code>의 본문에 아래 값을 넣고 실행합니다. 곧바로 목록을 다시 확인합니다.<pre><code>{&quot;title&quot;:&quot;&quot;}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">빈 제목 요청 복사</button></p><p><strong>화면에서 확인</strong> 상태 코드는 <code>400</code>, 목록의 권수는 그대로입니다.</p><h4>정상 요청 실행</h4><p>같은 입력 칸의 제목을 <code>서비스 확인용 도서</code>로 바꿔 실행합니다. 받은 번호로 조회한 뒤 <code>BookService.create()</code>에서 <code>repository.create(title)</code>를 찾아봅니다.</p><p><strong>화면에서 확인</strong> <code>201</code>이 나와야 하고 새 번호로 조회하면 방금 넣은 제목이 보입니다.</p>
-    <details><summary>다음 단계로 가기 전에</summary><p>400이 나온 요청의 제목과 201이 나온 요청의 제목을 나란히 읽고, 어느 쪽이 Repository에 전달됐는지 말해 보세요.</p></details>
+    <h4>먼저 현재 목록 기록</h4><p><code>GET /books</code>에서 권수를 적습니다. <code>BookService.java</code>를 추가하고 <code>BookController.java</code>를 교체한 뒤 재시작합니다. 5장에서 만든 <code>BookRepository.java</code>는 그대로 사용합니다.</p><p><strong>화면에서 확인</strong> 기본 목록이 보입니다. 이전 실행 중에 직접 넣었던 책은 메모리 저장이므로 다시 시작하면 사라집니다. 실제 비교에 사용할 권수는 재시작 뒤 다시 셉니다.</p><h4>실패 요청부터 실행</h4><p><code>POST /books</code>의 본문에 아래 값을 넣고 실행합니다. 곧바로 목록을 다시 확인합니다.<p class="example-placement"><strong>붙일 위치</strong> <b>Swagger UI</b> <span><code>POST /books</code> → <strong>Try it out</strong> → <strong>Request body</strong> 입력 칸에 붙입니다.</span></p>
+<pre><code>{&quot;title&quot;:&quot;&quot;}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">빈 제목 요청 복사</button></p><p><strong>화면에서 확인</strong> 상태 코드는 <code>400</code>, 목록의 권수는 그대로입니다.</p><h4>정상 요청 실행</h4><p>같은 입력 칸의 제목을 <code>서비스 확인용 도서</code>로 바꿔 실행합니다. 받은 번호로 조회한 뒤 <code>BookService.create()</code>에서 <code>repository.create(title)</code>를 찾아봅니다.</p><p><strong>화면에서 확인</strong> <code>201</code>이 나와야 하고 새 번호로 조회하면 방금 넣은 제목이 보입니다.</p>
+
   </article>
 </section>
 <section id="independent" aria-labelledby="independent-title">
@@ -221,8 +236,9 @@ public class BookController {
     </div>
 <article><h3>영화의 제목을 검사하는 곳 옮기기</h3>
  <ol><li>5장의 <code>MovieRepository.java</code>를 확인합니다. <code>MovieService.java</code>를 새로 만들고 아래 코드를 사용합니다.</li><li><code>MovieController.java</code>를 교체한 뒤 <code>create</code>에서 Service를 부르는 한 줄을 찾습니다.</li><li>서버를 재시작합니다. <code>GET /movies</code>가 먼저 되는지 확인한 다음, 제목이 있는 요청과 빈 제목 요청을 각각 보냅니다.</li><li>성공한 영화의 번호로 단건 조회하고, 실패한 요청이 전체 개수를 늘렸는지도 확인합니다.</li></ol>
- <details><summary>막히면 힌트</summary><p><code>MovieService</code>에 <code>@Service</code>가 붙었는지, Controller 생성자가 <code>MovieService</code>를 받는지 비교하세요.</p></details>
- <details><summary>전체 코드 펼치기 · 영화</summary><h4>MovieService.java</h4><pre><code>package com.example.catalog;
+ <div class="lesson-note"><h4 class="lesson-note-title">막히면 힌트</h4><p><code>MovieService</code>에 <code>@Service</code>가 붙었는지, Controller 생성자가 <code>MovieService</code>를 받는지 비교하세요.</p></div>
+ <div class="lesson-note"><h4 class="lesson-note-title">전체 코드 · 영화</h4><h4>MovieService.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>MovieService.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 새 파일을 만들고 첫 줄부터 전체 코드를 붙입니다.</span></p>
+<pre><code>package com.example.catalog;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -274,7 +290,8 @@ public class MovieService {
                     HttpStatus.NOT_FOUND, &quot;영화를 찾을 수 없습니다.&quot;);
         }
     }
-}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieService.java 복사</button><h4>MovieController.java</h4><pre><code>package com.example.catalog;
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieService.java 복사</button><h4>MovieController.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>MovieController.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 기존 내용을 전체 선택하고 첫 줄부터 이 코드로 바꿉니다.</span></p>
+<pre><code>package com.example.catalog;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -317,8 +334,8 @@ public class MovieController {
     }
 
     public record MovieRequest(String title) {}
-}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></details></article>
-<article id="rounds"><h3>반복 미션</h3><div class="card"><h4>A · 성공 요청 먼저</h4><p><code>POST /movies</code>에서 내가 고른 제목을 등록하고, 받은 번호로 찾아봅니다.</p><details><summary>예상 결과 확인</summary><p>201로 등록되고, 단건에서는 200과 제목이 나옵니다.</p></details></div><div class="card"><h4>B · 빈 값과 공백 입력</h4><p>본문을 <code>{&quot;title&quot;:&quot;&quot;}</code>과 <code>{&quot;title&quot;:&quot;   &quot;}</code>로 각각 바꿔 등록합니다. 앞뒤 목록 수를 셉니다.</p><details><summary>예상 결과 확인</summary><p>둘 다 400이고 목록 수가 같아야 합니다. Service의 title.isBlank()에서 걸립니다.</p></details></div><div class="card"><h4>C · 수정도 입력 검사</h4><p>기존 2번에 먼저 빈 제목, 다음으로 새 제목을 보냅니다. 요청 사이마다 2번을 조회합니다.</p><details><summary>예상 결과 확인</summary><p>빈 제목은 400이며 기존 제목이 남습니다. 새 제목 요청은 200이며 2번의 제목이 바뀝니다.</p></details></div><div class="card"><h4>D · 말로 이어보기</h4><p>짝이 주소나 제목을 하나 골라 주면 요청을 실행한 뒤 Controller→Service→Repository 순서로 해당 코드를 가리킵니다.</p><details><summary>예상 결과 확인</summary><p>성공 등록은 세 파일을 통과하고, 잘못된 등록은 Service에서 멈춥니다.</p></details></div></article>
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></div></article>
+<article id="rounds"><h3>반복 미션</h3><div class="card"><h4>A · 성공 요청 먼저</h4><p><code>POST /movies</code>에서 내가 고른 제목을 등록하고, 받은 번호로 찾아봅니다.</p><p><strong>실행 결과</strong> 201로 등록되고, 단건에서는 200과 제목이 나옵니다.</p></div><div class="card"><h4>B · 빈 값과 공백 입력</h4><p>본문을 <code>{&quot;title&quot;:&quot;&quot;}</code>과 <code>{&quot;title&quot;:&quot;   &quot;}</code>로 각각 바꿔 등록합니다. 앞뒤 목록 수를 셉니다.</p><p><strong>실행 결과</strong> 둘 다 400이고 목록 수가 같아야 합니다. Service의 title.isBlank()에서 걸립니다.</p></div><div class="card"><h4>C · 수정도 입력 검사</h4><p>기존 2번에 먼저 빈 제목, 다음으로 새 제목을 보냅니다. 요청 사이마다 2번을 조회합니다.</p><p><strong>실행 결과</strong> 빈 제목은 400이며 기존 제목이 남습니다. 새 제목 요청은 200이며 2번의 제목이 바뀝니다.</p></div><div class="card"><h4>D · 말로 이어보기</h4><p>짝이 주소나 제목을 하나 골라 주면 요청을 실행한 뒤 Controller→Service→Repository 순서로 해당 코드를 가리킵니다.</p><p><strong>실행 결과</strong> 성공 등록은 세 파일을 통과하고, 잘못된 등록은 Service에서 멈춥니다.</p></div></article>
 </section>
 
 </main>

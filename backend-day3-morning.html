@@ -33,9 +33,7 @@ article>h3{font-size:clamp(23px,4vw,31px)}
 .checkpoint p:last-child,.checkpoint ul:last-child{margin-bottom:0}
 .role{color:var(--green);font-weight:750;margin-bottom:4px}
 .lead,.muted{color:var(--muted)}
-.card,details{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
-summary{cursor:pointer;font-weight:750}
-summary + *{margin-top:12px}
+.card,.lesson-note{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-block:12px}
 .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
 .flow div{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#e7efe8}
 .flow strong{display:block}
@@ -62,7 +60,7 @@ th{background:#e6efe8}
 aside{border-left:4px solid var(--green);background:#e6efe8;padding:10px 14px;margin-block:18px}
 footer{border-top:1px solid var(--line);padding-top:17px}
 :focus-visible{outline:3px solid #bb640d;outline-offset:3px}
-@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,details{padding-inline:13px}}
+@media(max-width:620px){.flow,.lab-grid{grid-template-columns:1fr}header{padding-block:35px 30px}.card,.lesson-note{padding-inline:13px}}
 @media print{header{background:white;color:black;padding-block:0 10px}.header-meta,.intro{color:black}nav,.screen-only{display:none!important}main,.wrap{max-width:none;padding-inline:0}main{padding-top:0}pre{white-space:pre-wrap;background:#f4f4f4;color:black}h2,h3{break-after:avoid}tr{break-inside:avoid}}
 
 .completion{margin:0 0 24px;background:#eef0fa;border-left:4px solid #424b8a;scroll-margin-top:16px}
@@ -72,6 +70,8 @@ footer{border-top:1px solid var(--line);padding-top:17px}
 .completion label{display:block;padding:5px 0;cursor:pointer}
 .completion input{margin:0 7px 0 0;accent-color:#424b8a}
 </style>
+<link rel="stylesheet" href="backend-lesson-pages.css">
+<script src="backend-lesson-pages.js" defer></script>
 </head>
 <body>
 
@@ -80,7 +80,7 @@ footer{border-top:1px solid var(--line);padding-top:17px}
     <p class="header-meta">백엔드 기초 A · 5장</p>
     <h1>저장 코드를 한곳으로 옮기기</h1><p class="intro">앞에서 만든 등록·조회·수정·삭제를 유지하면서 HashMap만 Repository로 옮깁니다.</p>
     <nav class="day-nav" aria-label="장 이동">
-      <a href="index.html">전체 목차</a>
+      <a href="backend-index.html">전체 목차</a>
       <a href="backend-lessons-01-04.html" title="HashMap으로 만드는 첫 API">1장</a>
       <a href="backend-lessons-05-08.html" title="번호로 한 건 찾는 API">2장</a>
       <a href="backend-day2-morning.html" title="번호는 그대로 두고 제목 바꾸기">3장</a>
@@ -102,7 +102,8 @@ footer{border-top:1px solid var(--line);padding-top:17px}
  <p>기존 <code>BookController.java</code>에서 <code>get</code>, <code>put</code>, <code>remove</code>를 찾습니다. 이 세 메서드가 하는 일을 <strong>읽기, 저장, 삭제</strong>로 말해 봅니다. 이 장에서는 이 세 일을 <strong>Repository</strong>라는 파일에 맡깁니다.</p>
  <div class="flow"><div><strong>요청을 받기</strong>Controller가 GET·POST·PUT·DELETE를 받습니다.</div><div><strong>저장소에 부탁하기</strong><code>repository.findById(id)</code>를 호출합니다.</div><div><strong>책 찾기</strong>Repository가 <code>books.get(id)</code>로 찾습니다.</div></div>
  <ol><li>기존 프로젝트를 열고 <code>GET /books/2</code>에서 기존 제목을 확인합니다.</li><li>같은 <code>com.example.catalog</code> 패키지에 <code>BookRepository.java</code>를 추가합니다. <code>HashMap</code>과 기본 도서 두 권을 이 파일에 둡니다.</li><li>기존 <code>BookController.java</code>를 아래 예제로 교체합니다. 필요한 Repository를 생성자 괄호에 적으면 Spring이 연결합니다. Controller의 <code>findById()</code>에서 <code>repository.findById(id)</code>를 찾습니다.</li><li>저장하고 재시작한 뒤 <code>GET /books/2</code>를 다시 실행합니다. 제목이 이전과 같아야 합니다. 도서 한 권을 등록하고 받은 번호로 조회도 해 봅니다.</li></ol>
- <details><summary>전체 코드 펼치기 · 도서</summary><h4>BookRepository.java</h4><pre><code>package com.example.catalog;
+ <div class="lesson-note"><h4 class="lesson-note-title">전체 코드 · 도서</h4><h4>BookRepository.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>BookRepository.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 새 파일을 만들고 첫 줄부터 전체 코드를 붙입니다.</span></p>
+<pre><code>package com.example.catalog;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -141,7 +142,8 @@ public class BookRepository {
     public Book delete(int id) {
         return books.remove(id);
     }
-}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookRepository.java 복사</button><h4>BookController.java</h4><pre><code>package com.example.catalog;
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookRepository.java 복사</button><h4>BookController.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>BookController.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 기존 내용을 전체 선택하고 첫 줄부터 이 코드로 바꿉니다.</span></p>
+<pre><code>package com.example.catalog;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -203,15 +205,26 @@ public class BookController {
     }
 
     public record BookRequest(String title) {}
-}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></details>
- <div class="card checkpoint"><h4>잠깐 멈춰 확인 · 누가 번호로 찾나요?</h4><p>주소의 번호가 Controller에 들어온 뒤, 어느 파일의 몇 번째 동작에서 실제로 책을 찾는지 말해 보세요.</p><details><summary>답 확인</summary><p>Controller가 번호를 넘기고 Repository가 books.get(id)를 실행합니다.</p></details></div>
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">BookController.java 복사</button></div>
+ <div class="card checkpoint">
+      <h4>Controller가 번호를 넘기면 Repository가 책을 찾습니다</h4>
+      <p>Controller는 주소의 번호를 받아 <code>repository.findById(id)</code>를 호출합니다. Repository에서는 <code>books.get(id)</code>로 저장한 책을 찾아 돌려줍니다.</p>
+      <p class="example-placement"><strong>넣을 위치</strong> <b>BookController.java</b> <span><code>findById()</code> 안에서 <code>Book book = ...;</code> 줄을 교체합니다. 바로 다음 줄의 <code>if (book == null)</code>은 둡니다.</span></p>
+<pre><code>Book book = repository.findById(id);</code></pre>
+<button class="secondary screen-only" type="button" data-copy="previous">코드 복사</button>
+      <p class="example-placement"><strong>넣을 위치</strong> <b>BookRepository.java</b> <span><code>findById(int id)</code>의 여는 <code>{</code>와 닫는 <code>}</code> 사이에 넣습니다. 기존 <code>return</code> 줄이 있으면 교체합니다.</span></p>
+<pre><code>return books.get(id);</code></pre>
+<button class="secondary screen-only" type="button" data-copy="previous">코드 복사</button>
+      <p><strong>같이 실행</strong> 두 파일에서 위 줄을 각각 찾고 Swagger UI에서 <code>GET /books/2</code>를 실행합니다.</p>
+      <p><strong>실행 결과</strong> 주소에서 받은 <code>2</code>가 두 파일을 거쳐 <code>books.get(2)</code>의 키로 쓰입니다. 기본 데이터에서 2번 제목은 <strong>HTTP 기초</strong>입니다.</p>
+    </div>
  </article>
 
   <article class="guided-run" aria-label="단계별 따라 하기">
     <h3>옮기기 전과 후를 같은 요청으로 비교하기</h3>
     <p>Repository는 <strong>책을 저장하고 번호로 찾는 코드를 모아 둔 파일</strong>입니다. 이번 화면 비교에서는 주소를 그대로 두고 코드 위치만 옮깁니다.</p>
     <h4>옮기기 전 · 원래 제목 기록</h4><p>기존 Swagger에서 <code>GET /books/{id}</code>의 <code>id</code>에 <code>2</code>를 넣고 번호와 제목을 적습니다. IDE의 <code>BookController.java</code>에서 <code>books.get(id)</code>를 찾습니다.</p><p><strong>화면에서 확인</strong> 기존 구현은 Controller 안에서 직접 책을 찾습니다.</p><h4>파일 두 곳 열고 화살표 따라가기</h4><p><code>BookRepository.java</code>를 만들고 <code>BookController.java</code>를 교체합니다. Controller의 <code>repository.findById(id)</code>에서 시작해 Repository의 <code>books.get(id)</code>를 찾습니다.</p><p><strong>화면에서 확인</strong> 두 파일에서 같은 <code>id</code>가 이어집니다. 여전히 HashMap을 사용합니다.</p><h4>옮긴 뒤 · 같은 GET 다시 실행</h4><p>앱을 다시 실행하고 <code>GET /books/{id}</code>에 같은 번호 <code>2</code>를 넣습니다. 다음으로 책 한 권을 등록하고 새 번호를 조회합니다.</p><p><strong>화면에서 확인</strong> 2번의 제목과 응답 코드 <code>200</code>은 그대로입니다. 새 책 등록은 <code>201</code>입니다.</p>
-    <details><summary>다음 단계로 가기 전에</summary><p>기존 Controller 파일 내용을 바꿉니다. 같은 주소를 가진 Controller를 새 이름으로 하나 더 두면 요청 주소가 충돌할 수 있습니다.</p></details>
+    <div class="lesson-note"><h4 class="lesson-note-title">다음 단계로 가기 전에</h4><p>기존 Controller 파일 내용을 바꿉니다. 같은 주소를 가진 Controller를 새 이름으로 하나 더 두면 요청 주소가 충돌할 수 있습니다.</p></div>
   </article>
 </section>
 <section id="independent" aria-labelledby="independent-title">
@@ -227,8 +240,9 @@ public class BookController {
     </div>
 <article><h3>영화 저장소를 따로 두기</h3>
  <ol><li>기존 <code>GET /movies/2</code>를 실행해 제목을 적습니다.</li><li>같은 패키지에 <code>MovieRepository.java</code>를 만듭니다. 예제를 사용하고, 기본 영화 두 편 중 내가 원하는 제목이 있다면 그 제목을 입력하세요.</li><li>기존 <code>MovieController.java</code>를 교체합니다. 같은 이름의 Controller를 추가로 만들 필요는 없습니다.</li><li>재시작하고 <code>GET /movies</code>에서 영화 두 편이 보이면 첫 성공입니다. 다음으로 <code>GET /movies/2</code>에서 선택한 제목을 찾으세요.</li></ol>
- <details><summary>막히면 힌트</summary><p>저장 코드는 Repository에만 둡니다. Controller에서 Repository를 받는 생성자와 Repository의 <code>@Repository</code> 표시를 확인하세요.</p></details>
- <details><summary>전체 코드 펼치기 · 영화</summary><h4>MovieRepository.java</h4><pre><code>package com.example.catalog;
+ <div class="lesson-note"><h4 class="lesson-note-title">막히면 힌트</h4><p>저장 코드는 Repository에만 둡니다. Controller에서 Repository를 받는 생성자와 Repository의 <code>@Repository</code> 표시를 확인하세요.</p></div>
+ <div class="lesson-note"><h4 class="lesson-note-title">전체 코드 · 영화</h4><h4>MovieRepository.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>MovieRepository.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 새 파일을 만들고 첫 줄부터 전체 코드를 붙입니다.</span></p>
+<pre><code>package com.example.catalog;
 
 import java.util.Comparator;
 import java.util.HashMap;
@@ -267,7 +281,8 @@ public class MovieRepository {
     public Movie delete(int id) {
         return movies.remove(id);
     }
-}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieRepository.java 복사</button><h4>MovieController.java</h4><pre><code>package com.example.catalog;
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieRepository.java 복사</button><h4>MovieController.java</h4><p class="example-placement"><strong>넣을 위치</strong> <b>MovieController.java</b> <span><code>src/main/java/com/example/catalog/</code>의 파일입니다. 기존 내용을 전체 선택하고 첫 줄부터 이 코드로 바꿉니다.</span></p>
+<pre><code>package com.example.catalog;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -329,8 +344,8 @@ public class MovieController {
     }
 
     public record MovieRequest(String title) {}
-}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></details></article>
-<article id="rounds"><h3>반복 미션</h3><div class="card"><h4>A · 등록 전후 목록 비교</h4><p>영화 목록 수를 적은 뒤, 새 영화 한 편을 등록하고 목록과 단건 조회에서 각각 찾으세요.</p><details><summary>예상 결과 확인</summary><p>목록은 한 편 늘고 단건 응답의 번호는 등록 응답에서 받은 번호와 같습니다.</p></details></div><div class="card"><h4>B · 다른 번호에도 같은 코드 적용</h4><p>방금 등록한 영화의 제목을 수정한 뒤 기존 2번 영화도 다른 제목으로 수정해 보세요. 각각 단건으로 조회합니다.</p><details><summary>예상 결과 확인</summary><p>영화 수는 그대로이고 두 제목이 각각 바뀝니다. 저장 위치를 옮겼어도 주소와 결과의 모양은 이전과 같습니다.</p></details></div><div class="card"><h4>C · 한 편만 삭제</h4><p>내가 등록했던 영화만 삭제한 뒤, 그 번호와 2번을 번갈아 조회하세요.</p><details><summary>예상 결과 확인</summary><p>지운 번호는 404입니다. 기본 2번은 남아서 200을 반환합니다.</p></details></div><div class="card"><h4>D · 코드에서 대응 줄 찾기</h4><p>짝이 GET, POST, DELETE 중 하나를 말하면 Controller에서 시작 줄을 찾고, Repository에서 실제로 변경하는 줄을 가리키세요.</p><details><summary>예상 결과 확인</summary><p>GET은 get, POST는 put, DELETE는 remove에 연결됩니다.</p></details></div></article>
+}</code></pre><button class="secondary screen-only" type="button" data-copy="previous">MovieController.java 복사</button></div></article>
+<article id="rounds"><h3>반복 미션</h3><div class="card"><h4>A · 등록 전후 목록 비교</h4><p>영화 목록 수를 적은 뒤, 새 영화 한 편을 등록하고 목록과 단건 조회에서 각각 찾으세요.</p><p><strong>실행 결과</strong> 목록은 한 편 늘고 단건 응답의 번호는 등록 응답에서 받은 번호와 같습니다.</p></div><div class="card"><h4>B · 다른 번호에도 같은 코드 적용</h4><p>방금 등록한 영화의 제목을 수정한 뒤 기존 2번 영화도 다른 제목으로 수정해 보세요. 각각 단건으로 조회합니다.</p><p><strong>실행 결과</strong> 영화 수는 그대로이고 두 제목이 각각 바뀝니다. 저장 위치를 옮겼어도 주소와 결과의 모양은 이전과 같습니다.</p></div><div class="card"><h4>C · 한 편만 삭제</h4><p>내가 등록했던 영화만 삭제한 뒤, 그 번호와 2번을 번갈아 조회하세요.</p><p><strong>실행 결과</strong> 지운 번호는 404입니다. 기본 2번은 남아서 200을 반환합니다.</p></div><div class="card"><h4>D · 코드에서 대응 줄 찾기</h4><p>짝이 GET, POST, DELETE 중 하나를 말하면 Controller에서 시작 줄을 찾고, Repository에서 실제로 변경하는 줄을 가리키세요.</p><p><strong>실행 결과</strong> GET은 get, POST는 put, DELETE는 remove에 연결됩니다.</p></div></article>
 </section>
 
 </main>
